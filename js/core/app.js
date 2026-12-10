@@ -1,0 +1,292 @@
+/* ---------- state ---------- */
+function opts(){
+  const o={round:V('round'),gutter:V('gutter'),thr:V('thr'),hatchT:V('hatch'),
+    sizecov:V('sizecov'),desp:V('desp'),noise:V('noise'),jitter:V('jitter'),
+    drop:V('drop'),seed:V('seed')|0,stagger:V('stagger'),detail:V('detail'),
+    symbols:$('symbols').value,levels:V('levels'),stroke:V('stroke'),gscale:V('gscale'),ground:V('ground'),
+    tone:$('tone').value,gamma:V('gamma'),spread:V('spread'),angle:V('angle'),dlayout:$('dlayout').value,
+    pattern:$('pattern').value,ldens:V('ldens'),lweight:V('lweight'),lmod:V('lmod'),lcut:V('lcut'),
+    lsmooth:V('lsmooth'),lcx:V('lcx'),lcy:V('lcy'),langle:V('langle'),lamp:V('lamp'),lfreq:V('lfreq'),lsteps:V('lsteps'),lwall:V('lwall'),lcell:V('lcell'),lanchor:$('lanchor').checked,loutline:$('loutline').checked,lwrap:$('lwrap').checked&&$('shape').value==='model',lterr:V('lterr'),loct:V('loct'),lpole2:$('lpole2').checked,lcx2:V('lcx2'),lcy2:V('lcy2'),
+    useHatch:$('useHatch').checked,diag:$('diag').checked,tmerge:$('tmerge').checked,tri:$('tri').checked,
+    invert:$('invert').checked,ink:$('ink').value,paper:$('paper').value};
+  o.fg=o.invert?o.paper:o.ink; o.bg=o.invert?o.ink:o.paper;
+  return o;
+}
+const svgOf=(p,e)=>`<svg viewBox="${p.vb}" ${e||''} xmlns="http://www.w3.org/2000/svg">${p.body}</svg>`;
+const controls=()=>[...document.querySelectorAll('aside input[id],aside select[id],aside textarea[id]')].filter(e=>e.type!=='file');
+function readState(){const s={draw:DRAW,grid:MODE,sel:String(sel)};
+  for(const e of controls()) s[e.id]=e.type==='checkbox'?(e.checked?'1':'0'):e.value;return s;}
+function applyState(s){
+  for(const e of controls()) if(s[e.id]!=null){if(e.type==='checkbox')e.checked=s[e.id]==='1';else e.value=s[e.id];}
+  if(s.draw&&MODES[s.draw])DRAW=s.draw; if(s.grid)MODE=s.grid; if(s.sel!=null)sel=Math.max(0,Math.min(5,+s.sel|0));
+  if($('shape').value==='image'||$('shape').value==='model') $('shape').value='heart';
+  if(T3.includes($('tone').value)) $('tone').value='depth';
+}
+let DEFAULTS={};
+function diffState(){const s=readState(),d={};for(const k in s)if(s[k]!==DEFAULTS[k])d[k]=s[k];return d;}
+function setControl(id,v){const e=$(id);if(!e)return;if(e.type==='checkbox')e.checked=v===true||v===1||v==='1';else e.value=v;}
+// a mode's own controls: those in groups that belong to it alone (shared tone, random and render are left out)
+const ownControls=d=>controls().filter(e=>{const g=e.closest('.grp');return g&&g.dataset.draw===d;});
+function resetOwn(d){for(const e of ownControls(d))if(DEFAULTS[e.id]!=null)setControl(e.id,DEFAULTS[e.id]);if(d==='tiles')MODE=DEFAULTS.grid;}
+const modeState=d=>JSON.stringify([d==='tiles'?MODE:'',...ownControls(d).map(e=>e.type==='checkbox'?e.checked:e.value)]);
+
+/* ---------- presets: one bar under the mode switch, for every mode ---------- */
+// PSNAP[mode][i]: the mode's settings right after preset i was applied; the chip lights while they still match
+const PSNAP={},PLAST={};let PBAR=null;
+function syncPresets(){
+  const P=PRESETS[DRAW];$('presetGrp').hidden=!P;if(!P)return;
+  if(PBAR!==DRAW){PBAR=DRAW;const box=$('presets');box.innerHTML='';
+    P.list.forEach(([name],i)=>{const b=document.createElement('button');b.className='chip';b.textContent=name;b.onclick=()=>applyPreset(i);box.appendChild(b);});}
+  const snaps=PSNAP[DRAW]||{},cur=modeState(DRAW),hit=Object.keys(snaps).find(i=>snaps[i]===cur),
+    on=hit!=null?+hit:-1,mod=on<0&&PLAST[DRAW]!=null?PLAST[DRAW]:-1;
+  $('presets').querySelectorAll('.chip').forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('mod',i===mod);
+    b.title=i===mod?'edited since you picked it: click to go back to the preset':'';});
+  $('pstate').textContent=mod>=0?'edited':'';
+}
+function applyPreset(i){const P=PRESETS[DRAW];commitHistory();P.apply(P.list[i][1]);
+  (PSNAP[DRAW]||(PSNAP[DRAW]={}))[i]=modeState(DRAW);PLAST[DRAW]=i;HFORCE=true;render();}
+
+/* ---------- undo / redo: snapshots of the whole recipe; slider drags settle into one step ---------- */
+let HBASE=null,HTIMER=0,HFORCE=false;const HPAST=[],HNEXT=[];
+const hsnap=()=>{const s=readState();delete s.sel;return JSON.stringify(s);};
+function commitHistory(){clearTimeout(HTIMER);HTIMER=0;const cur=hsnap();
+  if(HBASE!==null&&cur!==HBASE){HPAST.push(HBASE);if(HPAST.length>200)HPAST.shift();HNEXT.length=0;}HBASE=cur;syncUndo();}
+function noteHistory(){
+  if(HBASE===null){HBASE=hsnap();}
+  else if(HFORCE){HFORCE=false;commitHistory();return;}
+  else if(hsnap()!==HBASE){clearTimeout(HTIMER);HTIMER=setTimeout(commitHistory,450);}
+  syncUndo();}
+function syncUndo(){$('undo').disabled=!HPAST.length&&!HTIMER;$('redo').disabled=!HNEXT.length;}
+function restore(str){
+  const s=JSON.parse(str),prev=readState(),ch=k=>s[k]!==prev[k];
+  for(const e of controls()) if(s[e.id]!=null)setControl(e.id,s[e.id]);
+  if(MODES[s.draw])DRAW=s.draw; if(s.grid)MODE=s.grid;
+  if(['shape','text','mup','mrx','mry','mrz','mlight'].some(ch)) buildFromShape();
+  if(s.shape==='image'&&IMG&&(ch('shape')||ch('imgLight')||Object.keys(s).some(k=>k.startsWith('tr_')&&ch(k)))) buildFromImage(IMG.img,IMG.size);
+  if(ch('data')) parseData();
+  render();}
+function undo(){commitHistory();if(!HPAST.length)return;HNEXT.push(HBASE);HBASE=HPAST.pop();restore(HBASE);syncUndo();}
+function redo(){commitHistory();if(!HNEXT.length)return;HPAST.push(HBASE);HBASE=HNEXT.pop();restore(HBASE);syncUndo();}
+
+/* ---------- folding settings groups: essentials open, fine-tuning (data-more) folded; choices are remembered ---------- */
+const FOLD=(()=>{try{return JSON.parse(localStorage.getItem('dwd-fold'))||{};}catch(e){return {};}})();
+const foldable=()=>[...document.querySelectorAll('aside .grp[data-key]')];
+const isOpen=g=>g.dataset.key in FOLD?FOLD[g.dataset.key]:!g.hasAttribute('data-more');
+function setFold(g,open){FOLD[g.dataset.key]=open;try{localStorage.setItem('dwd-fold',JSON.stringify(FOLD));}catch(e){}syncFolds();}
+function syncFolds(){
+  for(const g of foldable()){const open=isOpen(g),h=g.querySelector('.h');g.classList.toggle('shut',!open);h.querySelector('.fold').setAttribute('aria-expanded',open);
+    // a folded group that hides edited settings gets a dot, so changes are never out of sight and mind
+    const chg=!open&&[...g.querySelectorAll('input[id],select[id],textarea[id]')].some(e=>e.type!=='file'&&DEFAULTS[e.id]!=null&&(e.type==='checkbox'?(e.checked?'1':'0'):e.value)!==DEFAULTS[e.id]);
+    g.classList.toggle('chg',chg);h.title=chg?'some settings in here differ from the defaults':'';}
+  const vis=foldable().filter(g=>!g.hidden);$('foldAll').textContent=vis.some(g=>g.classList.contains('shut'))?'open all':'close all';
+}
+document.querySelectorAll('aside .grp:not([data-nofold])').forEach(g=>{
+  const h=g.querySelector('.h');g.dataset.key=(g.dataset.draw||'all')+':'+h.textContent.trim();
+  h.classList.add('fh');h.insertAdjacentHTML('beforeend','<button class="fold" aria-label="show or hide these settings"></button>');
+  h.addEventListener('click',e=>{if(e.target.closest('label,input,select'))return;setFold(g,!isOpen(g));});
+});
+$('foldAll').onclick=()=>{const vis=foldable().filter(g=>!g.hidden),open=vis.some(g=>g.classList.contains('shut'));
+  for(const g of vis)FOLD[g.dataset.key]=open;try{localStorage.setItem('dwd-fold',JSON.stringify(FOLD));}catch(e){}syncFolds();};
+const MODE_DESC={tiles:'a grid of symbols: each cell’s tone picks its mark',lines:'lines and contours that follow the tone',
+  anchors:'the outline reduced to anchor points, links and nodes',heat:'regions blurred into heat, bands or isolines',
+  figure:'the shape cut out of a container: circle, square, tiles…',slices:'the shape sliced into a stack of dot grids, seen in 3d',
+  frames:'windows over the shape, each drawn its own way: a layout of the other modes'};
+
+function syncUI(){
+  document.querySelectorAll('#draw button').forEach(b=>b.classList.toggle('on',b.dataset.v===DRAW));
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===MODE));
+  document.querySelectorAll('aside [data-draw]').forEach(e=>e.hidden=!e.dataset.draw.split(' ').includes(DRAW));
+  document.querySelectorAll('aside [data-p]').forEach(e=>e.hidden=!e.dataset.p.split(' ').includes($('pattern').value));
+  document.querySelectorAll('aside [data-tone]').forEach(e=>e.hidden=!e.dataset.tone.split(' ').includes($('tone').value));
+  const sym=$('symbols').value,R=RAMPS[sym];
+  document.querySelectorAll('aside [data-sym]').forEach(e=>e.hidden=sym==='geometric'||(e.dataset.sym==='ramp'&&R&&R.exact));
+  $('textRow').hidden=$('shape').value!=='text';
+  $('imgRow').hidden=$('shape').value!=='image';
+  $('traceBox').hidden=$('shape').value!=='image';$('tr_more').hidden=!$('tr_on').checked;$('imgLight').closest('label').classList.toggle('off',$('tr_on').checked);
+  const isModel=$('shape').value==='model';
+  document.querySelectorAll('aside [data-src]').forEach(e=>e.hidden=!isModel||(e.dataset.p?e.hidden:false)); // data-p already applied above
+  document.querySelectorAll('aside [data-pole2]').forEach(e=>{if(!$('lpole2').checked)e.hidden=true;});
+  $('shape').querySelector('[value=model]').disabled=!MODEL;
+  $('tone3d').querySelectorAll('option').forEach(e=>e.disabled=!isModel);
+  if(!isModel&&T3.includes($('tone').value)) $('tone').value='depth';
+  document.querySelectorAll('aside input[type=range]').forEach(e=>{
+    const v=e.nextElementSibling; if(v) v.textContent=+e.step>=1?e.value:(+e.value).toFixed(2);});
+  {const md=MODES[DRAW];if(md&&md.sync)md.sync();}
+  $('drawHint').textContent=MODE_DESC[DRAW]||'';
+  syncPresets();syncFolds();
+  let i=0;document.querySelectorAll('aside .grp').forEach(g=>{if(!g.hidden)g.querySelector('.ix').textContent=String(i++).padStart(2,'0');});
+}
+function drawRamp(o){
+  const box=$('ramp'); box.innerHTML='';
+  if(DRAW!=='tiles'||o.symbols==='geometric') return;
+  const ramp=RAMPS[o.symbols],idxs=ramp.exact?ramp.map((_,i)=>i):[...Array(o.levels)].map((_,l)=>rampIndex(ramp,(l+1)/o.levels,o.levels));
+  for(const idx of idxs) box.insertAdjacentHTML('beforeend',
+    `<svg width="${ramp.exact?20:24}" height="${ramp.exact?20:24}" viewBox="0 0 24 24" style="background:${o.bg}">${glyph(ramp[idx],12,12,11,o,o.fg)}</svg>`);
+}
+function recipeText(){
+  const d=diffState();delete d.sel;
+  if(d.data) d.data=`[${DATA.length} values]`;
+  const parts=Object.entries(d).map(([k,v])=>`${k}=${v}`);
+  return parts.length?parts.join('  '):'defaults';
+}
+function writeHash(){const d=diffState();
+  const q=new URLSearchParams(d).toString();
+  history.replaceState(null,'',q?'#'+q:location.pathname+location.search);}
+
+/* ---------- render ---------- */
+let queued=false;
+function render(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw();});}
+function draw(){
+  if(MODEL_DIRTY&&$('shape').value==='model') buildFromModel();
+  syncUI();
+  const o=opts(); UID=0; drawRamp(o);
+  const mode=MODES[DRAW]||MODES[MODE_ORDER[0]];
+  if(mode.prepare) mode.prepare(o);
+  LEVELS=mode.levels(o);
+  panels=LEVELS.map(l=>mode.panel(l,o));
+  const lad=$('ladder'); lad.innerHTML='';
+  $('lcap').textContent=mode.step?mode.step.caption(o):'';
+  const lv=i=>mode.step?mode.step.value(LEVELS[i],i,o):'';
+  panels.forEach((p,i)=>{
+    const el=document.createElement('div');
+    el.className='card'+(i===sel?' sel':'');
+    el.title='Show this variation';
+    el.innerHTML=`<div class="art" style="background:${o.bg}">${svgOf(p)}</div>
+      <div class="meta"><b>[${i}]</b><span>${p.count} ${p.unit}</span></div>${lv(i)?`<div class="lv">${lv(i)}</div>`:''}`;
+    el.onclick=()=>{sel=i;render();};
+    lad.appendChild(el);
+  });
+  const p=panels[sel];
+  $('big').style.background=o.bg;
+  $('view').innerHTML=svgOf(p);
+  // crop the big view to the marks actually drawn (thumbnails and exports keep the full canvas)
+  const sv=$('view').querySelector('svg'),bb=sv.getBBox(),m=Math.max(bb.width,bb.height)*.03;
+  if(!VIEW_LOCK||!VIEW){ // a mode can hold the view still (e.g. while a window is being dragged)
+  const [vx0,vy0,vw0,vh0]=p.vb.split(' ').map(Number);
+  VIEW=bb.width>1&&bb.height>1?{x:Math.max(vx0,bb.x-m),y:Math.max(vy0,bb.y-m)}:{x:vx0,y:vy0};
+  VIEW.w=bb.width>1?Math.min(vx0+vw0,bb.x+bb.width+m)-VIEW.x:vw0; VIEW.h=bb.height>1?Math.min(vy0+vh0,bb.y+bb.height+m)-VIEW.y:vh0;}
+  sv.setAttribute('viewBox',`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`);
+  if(mode.decorate) mode.decorate(sv,o); // marks shown only in the big view, never in exports
+  $('sizes').style.background=o.bg;
+  $('sizes').innerHTML=svgOf(p,'height="32"')+svgOf(p,'height="20"')+svgOf(p,'height="12"');
+  { // the same panel reversed (ink and paper swapped), for the one-colour / reversed check
+    const o2={...o,invert:!o.invert};o2.fg=o2.invert?o2.paper:o2.ink;o2.bg=o2.invert?o2.ink:o2.paper;
+    const r=mode.panel(LEVELS[sel],o2);
+    $('sizes').insertAdjacentHTML('beforeend',`<span class="rev" title="reversed" style="background:${o2.bg}">${svgOf(r,'height="32"')}</span>`);}
+  $('slabel').textContent=`[${sel}]  ${p.count} ${p.unit}${lv(sel)?'  ·  '+lv(sel):''}  ·  ${MW}×${MH}`;
+  $('recipe').textContent=recipeText();
+  fit(); writeHash(); noteHistory();
+}
+/* stage view: fitted by default; zoom (relative to fit) and pan are kept across redraws */
+let Z=1,PX=0,PY=0; // PX/PY = offset of the art centre from the stage centre, in screen px
+function fitScale(){ // breathing room: ~8% of the stage on each side, at least 32px
+  const b=$('big'),px=Math.max(32,b.clientWidth*.08),py=Math.max(32,b.clientHeight*.08);
+  return Math.max(.01,Math.min((b.clientWidth-2*px)/VIEW.w,(b.clientHeight-2*py)/VIEW.h));}
+function fit(){
+  if(!VIEW) return;
+  const b=$('big'),s=fitScale()*Z,w=VIEW.w*s,h=VIEW.h*s,st=$('view').style;
+  st.width=w+'px';st.height=h+'px';
+  st.left=(b.clientWidth/2+PX-w/2)+'px';st.top=(b.clientHeight/2+PY-h/2)+'px';
+  $('zpct').textContent=Z===1&&!PX&&!PY?'fit':Math.round(Z*100)+'%';
+}
+function zoomAt(nz,cx,cy){ // keep the point under (cx,cy) fixed while zooming
+  const b=$('big');nz=Math.max(1,Math.min(24,nz));
+  if(nz===1){Z=1;PX=PY=0;fit();return;}
+  const ox=cx-b.clientWidth/2,oy=cy-b.clientHeight/2,k=nz/Z;
+  PX=ox-(ox-PX)*k;PY=oy-(oy-PY)*k;Z=nz;fit();
+}
+const zoomCentre=f=>{const b=$('big');zoomAt(Z*f,b.clientWidth/2,b.clientHeight/2);};
+new ResizeObserver(fit).observe($('big'));
+$('big').addEventListener('wheel',e=>{e.preventDefault();const r=$('big').getBoundingClientRect();
+  zoomAt(Z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+let drag=null;
+$('big').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('#sizes'))return;
+  const md=MODES[DRAW];if(md&&md.pointerDown&&md.pointerDown(e,$('view').querySelector('svg')))return;
+  drag={x:e.clientX,y:e.clientY,px:PX,py:PY};$('big').setPointerCapture(e.pointerId);$('big').classList.add('drag');});
+$('big').addEventListener('pointermove',e=>{if(!drag)return;PX=drag.px+e.clientX-drag.x;PY=drag.py+e.clientY-drag.y;fit();});
+const endDrag=()=>{drag=null;$('big').classList.remove('drag');};
+$('big').addEventListener('pointerup',endDrag);$('big').addEventListener('pointercancel',endDrag);
+$('big').addEventListener('dblclick',()=>{Z=1;PX=PY=0;fit();});
+$('zin').onclick=()=>zoomCentre(1.5);$('zout').onclick=()=>zoomCentre(1/1.5);
+$('zpct').onclick=()=>{Z=1;PX=PY=0;fit();};
+document.addEventListener('keydown',e=>{ // ⌘Z / ⇧⌘Z / ⌘Y, except where a text field has its own undo
+  if(!(e.metaKey||e.ctrlKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
+  const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&/^(text|number)$/.test(a.type))))return;
+  e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo();});
+$('undo').onclick=undo;$('redo').onclick=redo;
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+  if(e.key==='+'||e.key==='=')zoomCentre(1.5);else if(e.key==='-')zoomCentre(1/1.5);else if(e.key==='0'){Z=1;PX=PY=0;fit();}
+});
+
+/* ---------- export ---------- */
+function exportSVG(){
+  const p=panels[sel];
+  return `<svg viewBox="${p.vb}" width="${MW}" height="${MH}" xmlns="http://www.w3.org/2000/svg"><!-- drawing with data | [${sel}] ${p.count} ${p.unit} | ${recipeText().replace(/--/g,'-')} -->${p.body}</svg>`;
+}
+function flash(id,msg){const b=$(id),t=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=t,1100);}
+$('dl').onclick=()=>{const b=new Blob([exportSVG()],{type:'image/svg+xml'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  const ts=new Date().toTimeString().slice(0,8).replace(/:/g,'');
+  const mode=MODES[DRAW];a.download=`drawing-with-data-${mode.fileTag?mode.fileTag(opts()):DRAW}-l${sel}-s${V('seed')|0}-${ts}.svg`;a.click();};
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(exportSVG());flash('copy','copied');};
+$('link').onclick=async()=>{await navigator.clipboard.writeText(location.href);flash('link','copied');};
+
+/* ---------- events ---------- */
+$('draw').innerHTML=MODE_ORDER.map(id=>`<button data-v="${id}"${id===DRAW?' class="on"':''} title="${MODE_DESC[id]||''}">${MODES[id].label}</button>`).join('');
+$('dice').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999);render();};
+document.querySelectorAll('#draw button').forEach(b=>b.onclick=()=>{DRAW=b.dataset.v;render();});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.v;render();});
+document.querySelector('aside').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='file'||id==='csvFile') return;
+  if(id==='shape'||id==='text'||/^m(up|rx|ry|rz|light)$/.test(id)) buildFromShape();
+  if((id==='imgLight'||id.startsWith('tr_'))&&IMG&&$('shape').value==='image') buildFromImage(IMG.img,IMG.size);
+  if(id==='data') parseData();
+  render();
+});
+$('pick').onclick=()=>$('file').click();
+$('tr_find').onclick=()=>{TR.reset();if(IMG&&$('shape').value==='image')buildFromImage(IMG.img,IMG.size);render();};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  loadImageURL(URL.createObjectURL(f),/svg/.test(f.type)?await f.text():null);};
+function loadImageURL(url,svgText){
+  const img=new Image();
+  img.onload=()=>{IMG={img,size:svgText?svgSize(svgText):null};TR.reset();buildFromImage(IMG.img,IMG.size);
+    $('shape').querySelector('[value=image]').disabled=false;$('shape').value='image';$('tone').value='lum';render();};
+  img.src=url;
+}
+function svgSize(t){const vb=t.match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i);
+  if(vb) return [+vb[1],+vb[2]];const w=t.match(/<svg[^>]*\swidth\s*=\s*["']([\d.]+)/i),h=t.match(/<svg[^>]*\sheight\s*=\s*["']([\d.]+)/i);
+  return w&&h?[+w[1],+h[1]]:null;}
+// A page that embeds this tool can hand it a source: postMessage({type:'dwd-source',kind:'image',url}).
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='dwd-source')return;
+  if(d.kind==='image'&&typeof d.url==='string')loadImageURL(d.url,d.svg||null);});
+$('pickModel').onclick=()=>$('modelFile').click();
+$('modelFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  const hint=$('modelHint');hint.textContent=`reading ${f.name}…`;
+  await new Promise(r=>setTimeout(r,20));
+  try{
+    const ext=f.name.split('.').pop().toLowerCase(),buf=await f.arrayBuffer();
+    const tris=ext==='stl'?parseSTL(buf):ext==='glb'?parseGLB(buf):ext==='obj'?parseOBJ(new TextDecoder().decode(buf)):null;
+    if(!tris) throw Error('unsupported format — use .stl, .glb or .obj');
+    const first=!MODEL;loadModel(tris,f.name);
+    $('shape').querySelector('[value=model]').disabled=false;$('shape').value='model';
+    if(first){DRAW='lines';$('tone').value='sh3';$('pattern').value='contours';$('lwrap').checked=true;$('lmod').value=0;$('loutline').checked=true;$('mry').value=30;$('mrx').value=20;}
+    buildFromModel();
+    hint.textContent=`${f.name} · ${MODEL.n.toLocaleString()} triangles`;
+    Z=1;PX=PY=0;render();
+  }catch(err){hint.textContent='couldn’t load: '+err.message;console.warn(err);}
+};
+$('csv').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const vals=(await f.text()).split(/\r?\n/).map(l=>l.split(/[,;\t]/).map(s=>s.trim()).filter(s=>s!==''&&isFinite(+s)).at(-1)).filter(v=>v!=null);
+  $('data').value=vals.join(', ');parseData();render();e.target.value='';};
+$('resample').onclick=()=>{$('data').value=randomWalk(Math.floor(Math.random()*99999));parseData();render();};
+
+/* ---------- boot ---------- */
+$('data').value=randomWalk(7);
+DEFAULTS=readState();
+// presets with no settings of their own are the defaults: snapshot them before any recipe from the URL is applied
+for(const id in PRESETS){const i=PRESETS[id].list.findIndex(([,p])=>!Object.keys(p).length);if(i>=0)PSNAP[id]={[i]:modeState(id)};}
+if(location.hash.length>1) applyState(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+parseData();buildFromShape();draw();

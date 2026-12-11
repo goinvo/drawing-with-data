@@ -1,5 +1,5 @@
 /* ---------- figure / ground mode: the shape cut out of a container ----------
-   The shape is placed in a container (circle, square, tiles, arcs, a letter…) and knocked out,
+   The shape is placed in a container (circle, square, tiles, arcs…) and knocked out,
    swapped, inset or xor'd against it, with the container filled by a data texture. The engine below
    is shared verbatim with the figure/ground study; it works in a 0..1000 box. */
 const FG=(()=>{
@@ -16,7 +16,6 @@ const FG=(()=>{
     'pill':          st => rrect(180, 0, 640, 1000, 320),
     'hexagon':       st => { let d = ''; for (let i=0;i<6;i++) { const a = Math.PI/6 + i*Math.PI/3; d += (i ? 'L' : 'M') + (500 + 500*Math.cos(a)).toFixed(1) + ' ' + (500 + 500*Math.sin(a)).toFixed(1); } return d + 'Z'; },
     'shield':        st => { const r = st.corner * 600; return `M${r} 0H${1000-r}A${r} ${r} 0 0 1 1000 ${r}V520Q1000 800 500 1000Q0 800 0 520V${r}A${r} ${r} 0 0 1 ${r} 0Z`; },
-    'P monogram':    st => `M0 0H690A310 310 0 0 1 690 620H380V1000H0Z`,
     '2×2 tiles':     st => { const g = st.gutter, w = (1000 - g)/2, r = st.corner * w * 2; return [0,1].flatMap(i => [0,1].map(j => rrect(i*(w+g), j*(w+g), w, w, r))).join(''); },
     '3×3 circles':   st => { const g = st.gutter, w = (1000 - 2*g)/3; let d = ''; for (let i=0;i<3;i++) for (let j=0;j<3;j++) d += circ(w/2 + i*(w+g), w/2 + j*(w+g), w/2); return d; },
     '4 quarter arcs':st => { const g = st.gutter/2; // four quarter-discs whose flat edges meet at the centre
@@ -60,14 +59,13 @@ const FG=(()=>{
     return '';
   }const PRESETS = {
     'Knockout circle':   { container:'circle', reveal:'knockout', tex:'solid', scale:0.78, hx:0, hy:0.02 },
-    'Bleed ↔ square':    { container:'square', corner:0.06, reveal:'xor', tex:'solid', scale:1.12, hx:0.42, hy:0.1 },
     'Notched circles':   { container:'3×3 circles', gutter:30, reveal:'knockout', tex:'solid', scale:0.98, eps:10 },
     'Quarter arcs':      { container:'4 quarter arcs', gutter:36, reveal:'knockout', tex:'solid', scale:0.86, eps:14, snap:0 },
-    'Fan square':        { container:'square', corner:0, reveal:'xor', tex:'fan', density:12, weight:0.5, origin:'bl', scale:0.8, hx:0.05 },
     'Wheel symbols':     { container:'circle', reveal:'swap', tex:'plus', tex2:'rings', density:17, weight:0.35, scale:0.72 },
-    'Dot field inset':   { container:'square', corner:0.2, reveal:'inset', insetGap:22, tex:'dots', density:18, weight:0.55, scale:0.7 },
+    'Fan square':        { container:'square', corner:0, reveal:'xor', tex:'fan', density:12, weight:0.5, origin:'bl', scale:0.8, hx:0.05 },
     'Data bars':         { container:'squircle', reveal:'knockout', tex:'bars', density:24, weight:0.62, scale:0.8, seed:23 },
-    'P monogram':        { container:'P monogram', reveal:'knockout', tex:'solid', scale:0.5, hx:0.08, hy:-0.39, eps:10 },
+    'Spill square':      { container:'square', corner:0.06, reveal:'xor', tex:'solid', scale:1.12, hx:0.42, hy:0.1 },
+    'Dot field inset':   { container:'square', corner:0.2, reveal:'inset', insetGap:22, tex:'dots', density:18, weight:0.55, scale:0.7 },
     '2×2 tiles':         { container:'2×2 tiles', gutter:40, corner:0.16, reveal:'knockout', tex:'solid', scale:0.9, eps:12 },
   };
   const DEFAULTS = { container:'circle', gutter:30, corner:0.12, reveal:'knockout', insetGap:20,

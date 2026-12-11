@@ -27,8 +27,8 @@ coarsest version that still reads.
   move and resize them.
 - **Heat mode:** each region of the shape blurred into heat, drawn as a smooth ramp, colour
   bands, isolines or an outline, with a dot grid over it.
-- **Figure/ground mode:** the shape cut out of a container (circle, squircle, tiles, arcs, a
-  letter…) as a knockout, xor, swap or inset, filled with a data texture.
+- **Figure/ground mode:** the shape cut out of a container (circle, squircle, hexagon,
+  tiles, arcs…) as a knockout, xor, swap or inset, filled with a data texture.
 - **Slices mode:** the shape inflated into a dome (or a loaded 3D model) and sliced into a
   turned stack of dot grids, with negative, carved and assembled variations.
 - **Tone:** depth from edge, distance field, coverage, image luminance, a pasted

@@ -14,7 +14,8 @@ const F_PRESETS={
   'column':{list:[FR('rect',.64,.5,.3,'tiles',true,{fh:true})],outside:'clean',round:0},
   'loupe':{list:[FR('circle',.55,.68,.38,'magnify',false)],outside:'clean',round:0},
 };
-let FSEL=0;
+// FPANEL: the stage panel is open (closed with ×/Esc, reopened by picking a window); on a phone it waits for a tap
+let FSEL=0,FPANEL=!matchMedia('(max-width:820px)').matches;
 const frList=()=>{try{const l=JSON.parse($('f_list').value);return Array.isArray(l)?l:[];}catch(e){return [];}};
 const frSave=(l,now)=>{$('f_list').value=JSON.stringify(l.map(f=>Object.fromEntries(Object.entries(f).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(4):v]))));if(now)draw();else render();};
 const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==false);
@@ -27,17 +28,9 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
   <div class="grp" data-draw="frames"><div class="h">windows</div>
     <div class="btns"><button class="act" data-add="square">+ square</button><button class="act" data-add="rect">+ rect</button><button class="act" data-add="circle">+ circle</button><button class="act" data-add="column">+ full-height</button><button class="act" id="f_scatter">scatter on the edge</button></div>
     <div id="f_items" class="flist"></div>
-    <div class="btns"><button class="act" id="f_dup">duplicate</button><button class="act" id="f_del">delete</button><button class="act" id="f_up">forward</button><button class="act" id="f_clear">clear</button></div>
-    <div class="hint">drag a window to move it · drag its corner square to resize · drag elsewhere to pan</div>
+    <div class="btns"><button class="act" id="f_clear">clear all</button></div>
+    <div class="hint">click a window to edit it beside the drawing · drag to move · drag its corner square to resize</div>
     <input type="hidden" id="f_list" value='${JSON.stringify(F_PRESETS['inverted windows'].list)}'>
-  </div>
-  <div class="grp" data-draw="frames" id="f_editor"><div class="h">selected window</div>
-    <div class="row"><span class="n">shape</span><select data-fk="s">${F_SHAPES.map(s=>`<option>${s}</option>`).join('')}</select></div>
-    <div class="row"><span class="n">inside</span><select data-fk="m">${inner.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
-    <label class="chk"><input type="checkbox" data-fk="i"> invert inside the window</label>
-    <label class="chk"><input type="checkbox" data-fk="fh"> full height of the shape</label>
-    ${rng('x','x',-.2,1.2,.005,.5)}${rng('y','y',-.2,1.2,.005,.5)}${rng('w','width',.04,1.2,.005,.3)}${rng('h','height',.04,1.6,.005,.3)}
-    ${rng('r','rotate',-45,45,1,0)}${rng('z','zoom',1.2,5,.1,2.2)}${rng('n','columns',3,40,1,10)}
   </div>
   <div class="grp" data-draw="frames"><div class="h">whole shape</div>
     <div class="row"><span class="n">outside</span>${sel('f_outside',outside)}</div>
@@ -49,6 +42,17 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
     <div class="row"><span class="n">labels</span>${sel('f_labels',[['none','none'],['id','window number'],['coord','position'],['coverage','coverage %']])}</div>
     <div class="row"><span class="n">bar gap</span><input type="range" id="f_bgap" min="0" max="0.5" step="0.01" value="0.12"><span class="val"></span></div>
   </div>`);
+  // the selected window's settings sit on the stage, beside the window (placed after every fit, see framesPlace)
+  $('big').insertAdjacentHTML('beforeend',`<div class="fpanel" id="f_editor" data-ui="frames" hidden>
+    <div class="fph"><b id="f_title"></b><span class="spacer"></span><button class="ib x" id="f_close" title="close (Esc)" aria-label="close">×</button></div>
+    <div class="row"><span class="n">shape</span><select data-fk="s">${F_SHAPES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="row"><span class="n">inside</span><select data-fk="m">${inner.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+    <label class="chk"><input type="checkbox" data-fk="i"> invert inside the window</label>
+    <label class="chk"><input type="checkbox" data-fk="fh"> full height of the shape</label>
+    ${rng('x','x',-.2,1.2,.005,.5)}${rng('y','y',-.2,1.2,.005,.5)}${rng('w','width',.04,1.2,.005,.3)}${rng('h','height',.04,1.6,.005,.3)}
+    ${rng('r','rotate',-45,45,1,0)}${rng('z','zoom',1.2,5,.1,2.2)}${rng('n','columns',3,40,1,10)}
+    <div class="fpa"><button class="ib" id="f_up" title="bring forward">forward</button><button class="ib" id="f_dup">duplicate</button><button class="ib" id="f_del">delete</button></div>
+  </div>`);
   registerPresets('frames',Object.entries(F_PRESETS),p=>{$('f_outside').value=p.outside;$('f_round').value=p.round;FSEL=0;frSave(structuredClone(p.list));});
   document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const l=frList(),t=b.dataset.add;
     l.push(t==='column'?FR('rect',.5,.5,.25,'tiles',true,{fh:true}):FR(t,.5,.5,t==='rect'?.4:.28,'clean',true,{h:t==='rect'?.24:.28}));FSEL=l.length-1;frSave(l);});
@@ -56,6 +60,8 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
   $('f_del').onclick=()=>{const l=frList();if(!l[FSEL])return;l.splice(FSEL,1);FSEL=Math.max(0,Math.min(FSEL,l.length-1));frSave(l);};
   $('f_up').onclick=()=>{const l=frList();if(FSEL>=l.length-1)return;l.splice(FSEL+1,0,l.splice(FSEL,1)[0]);FSEL++;frSave(l);};
   $('f_clear').onclick=()=>{FSEL=0;frSave([]);};
+  $('f_close').onclick=()=>{FPANEL=false;framesPlace();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRAW==='frames'&&FPANEL&&!document.querySelector('#expMenu:not([hidden])')){FPANEL=false;framesPlace();}});
   // Scatter: 3–5 windows centred on random points of the outline, keeping the selected window's inside
   $('f_scatter').onclick=()=>{const pts=maskLoops(1).flat();if(!pts.length)return;const R=Math.random,keep=frList()[FSEL],n=3+Math.floor(R()*3);
     const l=Array.from({length:n},()=>{const p=pts[Math.floor(R()*pts.length)],w=.16+R()*.2,rect=R()>=.75;
@@ -153,7 +159,7 @@ function framesPointer(e,svg){
   if(l[FSEL]){const g=frGeo(l[FSEL]),[u,v]=local(g,p);if(Math.abs(u-g.w/2)<tol&&Math.abs(v-g.h/2)<tol){k=FSEL;handle=true;}}
   if(k<0)for(let i=l.length-1;i>=0;i--){const g=frGeo(l[i]),[u,v]=local(g,p);if(Math.abs(u)<=g.w/2&&Math.abs(v)<=g.h/2){k=i;break;}}
   if(k<0) return false; // empty canvas: let the stage pan
-  FSEL=k;const f0={...l[k]},g0=frGeo(f0);VIEW_LOCK=true;
+  FSEL=k;FPANEL=true;const f0={...l[k]},g0=frGeo(f0);VIEW_LOCK=true;
   const move=ev=>{const q=pt(ev),dx=q.x-p.x,dy=q.y-p.y,f=l[k];
     if(handle){const a=-g0.r*Math.PI/180,du=dx*Math.cos(a)-dy*Math.sin(a),dv=dx*Math.sin(a)+dy*Math.cos(a);
       f.w=Math.max(.03,(g0.w+2*du)/MW);if(f0.s==='rect'||f0.s==='rounded')f.h=Math.max(.03,(g0.h+2*dv)/MW);}
@@ -178,12 +184,22 @@ function framesSync(){
   FSEL=Math.max(0,Math.min(FSEL,l.length-1));
   $('f_bgap').closest('.row').hidden=!l.some(f=>f.m==='histogram');
   $('f_items').innerHTML=l.map((f,i)=>`<div data-i="${i}" class="${i===FSEL?'on':''}"><span>W${i+1} · ${f.fh?'full height':f.s}</span><span>${f.m}${f.i?' · inv':''}</span></div>`).join('')||'<div class="hint">no windows yet</div>';
-  document.querySelectorAll('#f_items [data-i]').forEach(d=>d.onclick=()=>{FSEL=+d.dataset.i;render();});
-  const f=l[FSEL];$('f_editor').classList.toggle('off',!f);
+  document.querySelectorAll('#f_items [data-i]').forEach(d=>d.onclick=()=>{FSEL=+d.dataset.i;FPANEL=true;render();});
+  const f=l[FSEL];$('f_title').textContent=f?`W${FSEL+1} · ${f.fh?'full height':f.s}`:'';
   if(f) document.querySelectorAll('#f_editor [data-fk]').forEach(e=>{const k=e.dataset.fk,v=f[k]??(k==='z'?2.2:k==='n'?10:'');
     if(e.type==='checkbox')e.checked=!!v;else if(document.activeElement!==e)e.value=v;
     const row=e.closest('.row,.chk');if(row)row.hidden=(f.fh&&['y','h','r','s'].includes(k))||(k==='h'&&!f.fh&&(f.s==='square'||f.s==='circle'))||(k==='z'&&f.m!=='magnify')||(k==='n'&&f.m!=='histogram');
     const val=e.nextElementSibling;if(val&&val.classList.contains('val'))val.textContent=(+e.value).toFixed(+e.step>=1?0:2);});
+}
+// Put the window panel beside the selected window, on whichever side has room, inside the stage.
+function framesPlace(){
+  const P=$('f_editor'),f=frList()[FSEL],v=$('view');
+  P.hidden=DRAW!=='frames'||!f||!FPANEL||!VIEW;if(P.hidden)return;
+  const g=frGeo(f),a=g.r*Math.PI/180,hx=(Math.abs(g.w*Math.cos(a))+Math.abs(g.h*Math.sin(a)))/2,hy=(Math.abs(g.w*Math.sin(a))+Math.abs(g.h*Math.cos(a)))/2;
+  const k=v.offsetWidth/VIEW.w,L=v.offsetLeft,T=v.offsetTop,B=$('big'),bw=B.clientWidth,bh=B.clientHeight,pw=P.offsetWidth,ph=P.offsetHeight,gap=18;
+  const x0=L+(g.cx-hx-VIEW.x)*k,x1=L+(g.cx+hx-VIEW.x)*k,y0=T+(g.cy-hy-VIEW.y)*k;
+  let x=x1+gap;if(x+pw>bw-8)x=x0-gap-pw;if(x<8)x=bw-pw-8;
+  P.style.left=Math.max(8,x)+'px';P.style.top=Math.max(8,Math.min(bh-ph-8,y0))+'px';
 }
 // The frames ladder only changes what the windows (or the outside) draw with another mode, at that mode's step.
 const frInner=()=>[$('f_outside').value,...frList().map(f=>f.m)].find(id=>MODES[id]);
@@ -197,4 +213,5 @@ registerMode({id:'frames',label:'frames',
   pointerDown:(e,svg)=>framesPointer(e,svg),
   decorate:svg=>framesDecorate(svg),
   sync:()=>framesSync(),
+  place:()=>framesPlace(),
   fileTag:()=>'frames'});

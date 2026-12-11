@@ -145,3 +145,26 @@ label.off{opacity:.38}
 .exp .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 /* a ladder whose steps are all the same folds to its caption */
 #ladder.flat{display:none}
+/* preset thumbnails */
+.ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:3px;border:1px solid var(--line2);border-radius:4px;background:transparent;cursor:pointer;text-align:left}
+.pt .pa{height:58px;display:flex;align-items:center;justify-content:center;padding:4px;border-radius:2px;background:var(--pbg,#fff);overflow:hidden}
+.pt .pa img{width:100%;height:100%;object-fit:contain;display:block}
+.pt .pn{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.pt:hover{border-color:var(--ink)}
+.pt:hover .pn{color:var(--ink)}
+.pt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pt.on .pn{color:var(--ink);font-weight:600}
+.pt.mod{border-color:var(--ink);border-style:dashed}
+.pt.mod .pn{color:var(--ink)}
+.lnk.more{margin:2px 0 0;align-self:flex-start}
+/* a mode's panel on the stage (frames: the selected window) */
+.fpanel{position:absolute;z-index:3;width:228px;max-height:calc(100% - 16px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px 10px 10px;
+  background:var(--panel);border:1px solid var(--line2);border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.1);cursor:default;color:var(--ink)}
+.fpanel .fph{display:flex;align-items:center;gap:4px;font-size:11px;margin:0 -2px 1px 0}
+.fpanel .fph b{font-weight:600;white-space:nowrap}
+.fpanel .fpa{display:flex;gap:4px;padding-top:7px;border-top:1px solid var(--line)}
+.fpanel .row span.n{width:56px;flex-basis:56px}
+.fpanel .ib{border:1px solid var(--line2);background:transparent;border-radius:3px;padding:1px 6px;font-size:10.5px;cursor:pointer;color:var(--mut)}
+.fpanel .ib:hover{border-color:var(--ink);color:var(--ink)}
+.fpanel .ib.x{border:0;font-size:14px;line-height:1;padding:0 2px 0 4px}

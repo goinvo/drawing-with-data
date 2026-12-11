@@ -6,7 +6,7 @@ const HP=(()=>{
   let base=null; // { W, H, P, sw, sh, m, labels, comps }
   const WF = 220;
   const RAMPS = {
-    'heat (ref)':  ['#e6efe4', '#cfc8f2', '#9d8ae6', '#e8664a', '#e0101e'],
+    'heat':        ['#e6efe4', '#cfc8f2', '#9d8ae6', '#e8664a', '#e0101e'],
     'mono':        ['#e4e4e4', '#b4b4b4', '#7a7a7a', '#3a3a3a', '#111111'],
     'blue':        ['#e3eefc', '#aecdf6', '#5c9ded', '#1e6fe0', '#0a3a8c'],
     'red':         ['#fbe7e8', '#f2b3b8', '#e36b76', '#c8102e', '#7a0015'],
@@ -14,14 +14,14 @@ const HP=(()=>{
   };
 
   const PRESETS = {
-    'Heat (ref)':     { style:'smooth', ramp:'heat (ref)', t0:0.14, blur:0.05, core:0.85, cols:7, margin:1, dot:0.05, mark:'dot', dotScale:false, dotsInside:false, merge:'region', norm:false, vary:0.35, peaks:false, ink:'#111111', bg:'#ffffff' },
-    'Sketch':         { style:'outline', double:true, gap:0.1, t0:0.34, blur:0.035, cols:5, margin:1, dot:0.07, mark:'dot', dotScale:false, dotsInside:false, stroke:2.2, merge:'region', norm:true, peaks:false, ink:'#111111', bg:'#ffffff' },
+    'Heat':           { style:'smooth', ramp:'heat', t0:0.14, blur:0.05, core:0.85, cols:7, margin:1, dot:0.05, mark:'dot', dotScale:false, dotsInside:false, merge:'region', norm:false, vary:0.35, peaks:false, ink:'#111111', bg:'#ffffff' },
     'Topo bands':     { style:'bands', ramp:'mono', levels:4, t0:0.2, blur:0.03, core:0.8, cols:6, margin:1, dot:0.06, mark:'dot', merge:'region', norm:false, vary:0.2, ink:'#111111', bg:'#ffffff' },
     'Isolines':       { style:'isolines', levels:5, t0:0.15, blur:0.035, core:0.9, stroke:1.1, cols:6, margin:1, dot:0.06, mark:'dot', merge:'region', norm:true, ink:'#111111', bg:'#ffffff' },
-    'Clusters (ref)': { style:'tinted', ramp:'mono', t0:0.3, blur:0.04, stroke:2.6, cols:8, margin:0, dot:0.05, mark:'dot', dotsInside:true, merge:'region', norm:true, peaks:true, ink:'#111111', bg:'#ffffff' },
+    'Clusters':       { style:'tinted', ramp:'mono', t0:0.3, blur:0.04, stroke:2.6, cols:8, margin:0, dot:0.05, mark:'dot', dotsInside:true, merge:'region', norm:true, peaks:true, ink:'#111111', bg:'#ffffff' },
+    'Sketch':         { style:'outline', double:true, gap:0.1, t0:0.34, blur:0.035, cols:5, margin:1, dot:0.07, mark:'dot', dotScale:false, dotsInside:false, stroke:2.2, merge:'region', norm:true, peaks:false, ink:'#111111', bg:'#ffffff' },
     'Mark':           { style:'bands', ramp:'red', levels:3, t0:0.3, blur:0.04, cols:4, margin:0, dot:0.1, mark:'dot', dotScale:false, dotsInside:false, merge:'region', norm:true, vary:0, ink:'#111111', bg:'#ffffff' },
   };
-  const DEFAULTS = { merge:'region', blur:0.04, core:0, t0:0.3, vary:0, seed:11, norm:true, keepThin:true, style:'outline', levels:4, stroke:2, double:false, gap:0.1, ramp:'heat (ref)',
+  const DEFAULTS = { merge:'region', blur:0.04, core:0, t0:0.3, vary:0, seed:11, norm:true, keepThin:true, style:'outline', levels:4, stroke:2, double:false, gap:0.1, ramp:'heat',
     cols:5, margin:1, ox:0.5, oy:0.5, dot:0.07, mark:'dot', dotScale:false, dotsInside:false, peaks:false, ink:'#111111', bg:'#ffffff' };
   // ---------- blur ----------
   function boxBlur(src, W, H, r) {
@@ -248,7 +248,7 @@ function heatPanel(k,o){
     body:(o.invert?`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${o.bg}"/>`:'')+
       `<g transform="scale(${r.k.toFixed(5)}) translate(${-r.P} ${-r.P})">${r.layers}</g>`};
 }
-registerMode({id:'heat',label:'heat',start:'heat (ref)',
+registerMode({id:'heat',label:'heat',start:'heat',
   levels:()=>[0,1,2,3,4,5],
   step:{caption:()=>'softer, wider heat →',value:k=>`blur ×${H_BLUR[k]}`},
   panel:(k,o)=>heatPanel(k,o),

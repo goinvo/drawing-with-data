@@ -5,26 +5,26 @@ const AP=(()=>{
   let base=null; // { sw, sh, loops } of the shape being drawn
   const OFF = { pts:false, links:false, bars:false, fill:false, tiles:false, nodes:false, beams:false };
   const PALETTES = {
-    'primary (NAC)': ['#29abe2', '#f26522', '#ffd400', '#e6007e'],
+    'primary': ['#29abe2', '#f26522', '#ffd400', '#e6007e'],
     'red/yellow/blue': ['#e03c31', '#f5c518', '#1f5bff'],
     'cool gradient': ['#3ec6ff', '#7b5cff', '#e0339a'],
     'warm gradient': ['#ffd400', '#f26522', '#e6007e'],
     'reds': ['#c8102e', '#ff5a5f', '#7a0015'],
   };
   const PRESETS = {
-    'Plot (labels)':   { ...OFF, pts:true, links:true, eps:8, ptSize:2, ptMark:'dot', labels:'index', labelSize:2, linkMode:'outline', linkW:0.5, dotted:true },
-    'Bars (spokes)':   { ...OFF, pts:true, bars:true, eps:9, ptSize:1, labels:'index', labelSize:1.7, barMode:'spokes', hub:'region', barW:7, barVary:0.7, barKeep:0.6 },
-    'Bars (outline)':  { ...OFF, bars:true, eps:12, barMode:'outline', barW:9, barVary:0.5, barKeep:1 },
+    'Labelled points': { ...OFF, pts:true, links:true, eps:8, ptSize:2, ptMark:'dot', labels:'index', labelSize:2, linkMode:'outline', linkW:0.5, dotted:true },
+    'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:2, edgeW:0.7, eps:6 },
+    'Spokes':          { ...OFF, pts:true, bars:true, eps:9, ptSize:1, labels:'index', labelSize:1.7, barMode:'spokes', hub:'region', barW:7, barVary:0.7, barKeep:0.6 },
+    'Beams':           { ...OFF, nodes:true, nodeN:3, nodeMethod:'spread', nodeSize:6, nodeMark:'square', nodeColor:'ink', palette:'red/yellow/blue', edges:false, edgeMode:'ring', beams:true, beamW:0.7, beamOp:0.9, multiply:true, eps:10 },
+    'Node network':    { ...OFF, nodes:true, nodeN:6, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary', edges:true, edgeMode:'mst', extra:1, edgeW:1.8, eps:10 },
+    'Facets':          { ...OFF, fill:true, eps:14, snap:8, fillShape:'poly', explode:0.05, accent:'#111111', fillOp:1 },
     'Fragments':       { ...OFF, fill:true, pts:true, eps:10, ptSize:0.9, fillShape:'poly', explode:0.12, rot:8, jitter:0.01, accent:'#1f5bff', fillOp:1 },
     'Stepped tiles':   { ...OFF, tiles:true, pts:true, eps:6, ptSize:0.8, labels:'none', tileCols:18, tileMode:'edge', tileGap:0.06 },
-    'Snapped facets':  { ...OFF, fill:true, eps:14, snap:8, fillShape:'poly', explode:0.05, accent:'#111111', fillOp:1 },
-    'NAC network':     { ...OFF, nodes:true, nodeN:6, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary (NAC)', edges:true, edgeMode:'mst', extra:1, edgeW:1.8, eps:10 },
-    'Media Lab beams': { ...OFF, nodes:true, nodeN:3, nodeMethod:'spread', nodeSize:6, nodeMark:'square', nodeColor:'ink', palette:'red/yellow/blue', edges:false, edgeMode:'ring', beams:true, beamW:0.7, beamOp:0.9, multiply:true, eps:10 },
+    'Outline bars':    { ...OFF, bars:true, eps:12, barMode:'outline', barW:9, barVary:0.5, barKeep:1 },
     'Gradient bars':   { ...OFF, nodes:true, nodeN:4, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'ink', palette:'cool gradient', edges:true, edgeMode:'path', edgeW:4, gradient:true, eps:10 },
     'Flow wires':      { ...OFF, fill:true, fillOp:0.14, accent:'#8a7a5a', nodes:true, nodeN:10, nodeSize:1.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:3, edgeW:0.5, curve:'wire', bend:0.6, eps:10 },
     'Curved ring':     { ...OFF, nodes:true, nodeN:9, nodeMethod:'corners', nodeSize:2.5, nodeColor:'ink', edges:true, edgeMode:'ring', edgeW:1, curve:'arc', bend:0.35, eps:8 },
-    'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:2, edgeW:0.7, eps:6 },
-    'Chord pattern':   { ...OFF, links:true, pts:true, eps:5, linkMode:'chords', skip:3, linkW:0.5, ptSize:1, labels:'none' },
+    'Chords':          { ...OFF, links:true, pts:true, eps:5, linkMode:'chords', skip:3, linkW:0.5, ptSize:1, labels:'none' },
   };
   const DEFAULTS = { eps:8, snap:0, jitter:0, explode:0, rot:0, seed:5,
     pts:true, ptSize:1.2, ptMark:'dot', labels:'none', labelSize:2,
@@ -34,7 +34,7 @@ const AP=(()=>{
     fill:false, fillShape:'poly', fillOp:1,
     tiles:false, tileCols:16, tileMode:'edge', tileGap:0.06,
     curve:'straight', bend:0.35,
-    nodes:false, nodeN:6, nodeMethod:'spread', nodeSize:4, nodeMark:'dot', nodeColor:'palette', palette:'primary (NAC)',
+    nodes:false, nodeN:6, nodeMethod:'spread', nodeSize:4, nodeMark:'dot', nodeColor:'palette', palette:'primary',
     edges:true, edgeMode:'mst', extra:1, edgeW:1.5, gradient:false,
     beams:false, beamW:0.6, beamOp:0.85, multiply:true,
     ink:'#111111', accent:'#1f5bff', bg:'#ffffff' };
@@ -333,7 +333,7 @@ const A_KEYS=A_SCHEMA.flatMap(g=>[...(g.layer?[g.layer]:[]),...g.rows.map(r=>r[0
   const apply=p=>{const {ink,bg,accent,...rest}=p,own=accent&&accent.toLowerCase()!=='#111111';
     const s={...A_DEF,...rest,...(own?{accent,useAccent:true}:{})};
     for(const k of A_KEYS){const e=$('a_'+k);if(e.type==='checkbox')e.checked=!!s[k];else e.value=s[k];}};
-  registerPresets('anchors',[['simple outline',{}],...Object.entries(AP.PRESETS).map(([n,p])=>[n.toLowerCase(),p])],apply);
+  registerPresets('anchors',[['outline',{}],...Object.entries(AP.PRESETS).map(([n,p])=>[n.toLowerCase(),p])],apply);
 })();
 function anchorOpts(o){
   const s={...AP.DEFAULTS};

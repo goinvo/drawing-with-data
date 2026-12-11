@@ -3,6 +3,7 @@
    stage and export; a mode turns the current options into a ladder of panels.
    { id, label, levels(o) → level per panel, panel(level,o) → {count,unit,body,vb},
      prepare?(o) once per render, fileTag?(o) for download names,
+   place?() after every stage fit (position stage panels marked data-ui="<id>"),
    start?: name of a preset applied the first time the mode is picked with its settings untouched } */
 const MODES={},MODE_ORDER=[];
 function registerMode(m){MODES[m.id]=m;MODE_ORDER.push(m.id);}

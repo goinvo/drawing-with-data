@@ -17,7 +17,8 @@ const controls=()=>[...document.querySelectorAll('aside input[id],aside select[i
 function readState(){const s={draw:DRAW,grid:MODE,sel:String(sel)};
   for(const e of controls()) s[e.id]=e.type==='checkbox'?(e.checked?'1':'0'):e.value;return s;}
 function applyState(s){
-  for(const e of controls()) if(s[e.id]!=null){if(e.type==='checkbox')e.checked=s[e.id]==='1';else e.value=s[e.id];}
+  for(const e of controls()) if(s[e.id]!=null){if(e.type==='checkbox')e.checked=s[e.id]==='1';else e.value=s[e.id];
+    if(e.tagName==='SELECT'&&e.selectedIndex<0&&DEFAULTS[e.id]!=null)e.value=DEFAULTS[e.id];} // a value an older version offered
   if(s.draw&&MODES[s.draw])DRAW=s.draw; if(s.grid)MODE=s.grid; if(s.sel!=null)sel=Math.max(0,Math.min(5,+s.sel|0));
   if($('shape').value==='image'||$('shape').value==='model') $('shape').value='heart';
   if(T3.includes($('tone').value)) $('tone').value='depth';
@@ -30,19 +31,58 @@ const ownControls=d=>controls().filter(e=>{const g=e.closest('.grp');return g&&g
 function resetOwn(d){for(const e of ownControls(d))if(DEFAULTS[e.id]!=null)setControl(e.id,DEFAULTS[e.id]);if(d==='tiles')MODE=DEFAULTS.grid;}
 const modeState=d=>JSON.stringify([d==='tiles'?MODE:'',...ownControls(d).map(e=>e.type==='checkbox'?e.checked:e.value)]);
 
-/* ---------- presets: one bar under the mode switch, for every mode ---------- */
-// PSNAP[mode][i]: the mode's settings right after preset i was applied; the chip lights while they still match
-const PSNAP={},PLAST={};let PBAR=null;
+/* ---------- presets: one bar of thumbnails under the mode switch, for every mode ---------- */
+// PSNAP[mode][i]: the mode's settings right after preset i was applied; the tile lights while they still match
+const PSNAP={},PLAST={},PEXP={},PMAX=6;let PBAR=null;
+const paperOf=()=>$('invert').checked?$('ink').value:$('paper').value;
 function syncPresets(){
   const P=PRESETS[DRAW];$('presetGrp').hidden=!P;if(!P)return;
-  if(PBAR!==DRAW){PBAR=DRAW;const box=$('presets');box.innerHTML='';
-    P.list.forEach(([name],i)=>{const b=document.createElement('button');b.className='chip';b.textContent=name;b.onclick=()=>applyPreset(i);box.appendChild(b);});}
+  const box=$('presets');
+  if(PBAR!==DRAW){PBAR=DRAW;box.innerHTML='';
+    P.list.forEach(([name],i)=>{const b=document.createElement('button');b.className='pt';b.title=name;
+      b.innerHTML=`<span class="pa"></span><span class="pn"></span>`;b.querySelector('.pn').textContent=name;
+      b.onclick=()=>applyPreset(i);box.appendChild(b);paintThumb(DRAW,i);});}
   const snaps=PSNAP[DRAW]||{},cur=modeState(DRAW),hit=Object.keys(snaps).find(i=>snaps[i]===cur),
     on=hit!=null?+hit:-1,mod=on<0&&PLAST[DRAW]!=null?PLAST[DRAW]:-1;
-  $('presets').querySelectorAll('.chip').forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('mod',i===mod);
-    b.title=i===mod?'edited since you picked it: click to go back to the preset':'';});
+  // the first few show; the rest fold behind "more", unless the lit one is among them
+  const n=P.list.length,open=!!PEXP[DRAW]||on>=PMAX||mod>=PMAX;
+  box.querySelectorAll('.pt').forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('mod',i===mod);b.hidden=!open&&i>=PMAX;
+    b.title=P.list[i][0]+(i===mod?' · edited since you picked it: click to go back to the preset':'');});
+  box.style.setProperty('--pbg',paperOf());
+  $('pmore').hidden=n<=PMAX||on>=PMAX||mod>=PMAX;$('pmore').textContent=open?'fewer presets':`${n-PMAX} more preset${n-PMAX>1?'s':''}`;
   $('pstate').textContent=mod>=0?'edited':'';
 }
+$('pmore').onclick=()=>{PEXP[DRAW]=!PEXP[DRAW];syncPresets();};
+
+/* Preset thumbnails: each preset drawn at a coarse ladder step with the current source and shared settings
+   (tone, colours, random). One preset per tick: apply it, draw one panel, put every control back, all in one
+   synchronous step so nothing in between sees the borrowed settings. Redrawn only when what they depend on changes. */
+const PTH={};let PTJOB=0,PTTIMER=0;
+function thumbKey(d){const s=readState();delete s.sel;delete s.draw;if(d==='tiles')delete s.grid;
+  for(const e of ownControls(d))delete s[e.id];
+  let h=0;for(let i=0;i<MASK.length;i+=53)h=(h*31+(MASK[i]>.5?1:0))|0; // the source itself, cheaply
+  return JSON.stringify(s)+`|${MW}x${MH}|${h}`;}
+function thumbOf(d,i){
+  const P=PRESETS[d],m=MODES[d],saved=readState(),savedMode=MODE,savedSel=typeof FSEL==='number'?FSEL:0;let url=null;
+  try{P.apply(P.list[i][1]);(PSNAP[d]||(PSNAP[d]={}))[i]=modeState(d);
+    const o=opts();if(m.prepare)m.prepare(o);const L=m.levels(o),p=m.panel(L[Math.min(4,L.length-1)],o); // a coarse step: thumbnails are small
+    url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p,'width="160" height="160"'));}
+  catch(err){console.warn('preset thumbnail',d,i,err);}
+  for(const e of controls())if(saved[e.id]!=null)setControl(e.id,saved[e.id]);
+  MODE=savedMode;if(typeof FSEL==='number')FSEL=savedSel;
+  return url;}
+function paintThumb(d,i){if(DRAW!==d||PBAR!==d)return;const b=$('presets').children[i],u=PTH[d]&&PTH[d].url[i];
+  if(b)b.querySelector('.pa').innerHTML=u?`<img alt="" src="${u}">`:'';}
+function scheduleThumbs(){clearTimeout(PTTIMER);PTTIMER=setTimeout(makeThumbs,350);}
+function makeThumbs(){
+  const d=DRAW,P=PRESETS[d];if(!P)return;const key=thumbKey(d);
+  if(PTH[d]&&PTH[d].key===key)return;
+  const T=PTH[d]={key,url:PTH[d]?PTH[d].url:[]},job=++PTJOB;let i=0;
+  const step=()=>{if(job!==PTJOB||DRAW!==d)return;
+    if(VIEW_LOCK||drag){setTimeout(step,250);return;} // never while something on the stage is being dragged
+    T.url[i]=thumbOf(d,i);paintThumb(d,i);
+    if(++i<P.list.length)setTimeout(step,0);else syncPresets();};
+  step();}
 function applyPreset(i){const P=PRESETS[DRAW];commitHistory();P.apply(P.list[i][1]);
   (PSNAP[DRAW]||(PSNAP[DRAW]={}))[i]=modeState(DRAW);PLAST[DRAW]=i;HFORCE=true;render();}
 
@@ -178,7 +218,7 @@ function draw(){
     $('sizes').insertAdjacentHTML('beforeend',`<span class="rev" title="reversed" style="background:${o2.bg}">${svgOf(r,'height="32"')}</span>`);}
   $('slabel').textContent=`[${sel}]  ${p.count} ${p.unit}${lv(sel)?'  ·  '+lv(sel):''}  ·  ${MW}×${MH}`;
   $('recipe').textContent=recipeText();
-  fit(); writeHash(); noteHistory();
+  fit(); writeHash(); noteHistory(); scheduleThumbs();
 }
 /* stage view: fitted by default; zoom (relative to fit) and pan are kept across redraws */
 let Z=1,PX=0,PY=0; // PX/PY = offset of the art centre from the stage centre, in screen px
@@ -191,6 +231,9 @@ function fit(){
   st.width=w+'px';st.height=h+'px';
   st.left=(b.clientWidth/2+PX-w/2)+'px';st.top=(b.clientHeight/2+PY-h/2)+'px';
   $('zpct').textContent=Z===1&&!PX&&!PY?'fit':Math.round(Z*100)+'%';
+  // stage panels belong to one mode (data-ui); the mode places its own after every fit
+  document.querySelectorAll('#big [data-ui]').forEach(e=>{if(e.dataset.ui!==DRAW)e.hidden=true;});
+  const md=MODES[DRAW];if(md&&md.place)md.place();
 }
 function zoomAt(nz,cx,cy){ // keep the point under (cx,cy) fixed while zooming
   const b=$('big');nz=Math.max(1,Math.min(24,nz));
@@ -200,16 +243,16 @@ function zoomAt(nz,cx,cy){ // keep the point under (cx,cy) fixed while zooming
 }
 const zoomCentre=f=>{const b=$('big');zoomAt(Z*f,b.clientWidth/2,b.clientHeight/2);};
 new ResizeObserver(fit).observe($('big'));
-$('big').addEventListener('wheel',e=>{e.preventDefault();const r=$('big').getBoundingClientRect();
+$('big').addEventListener('wheel',e=>{if(e.target.closest('[data-ui]'))return;e.preventDefault();const r=$('big').getBoundingClientRect();
   zoomAt(Z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top);},{passive:false});
 let drag=null;
-$('big').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('#sizes'))return;
+$('big').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('#sizes,[data-ui]'))return;
   const md=MODES[DRAW];if(md&&md.pointerDown&&md.pointerDown(e,$('view').querySelector('svg')))return;
   drag={x:e.clientX,y:e.clientY,px:PX,py:PY};$('big').setPointerCapture(e.pointerId);$('big').classList.add('drag');});
 $('big').addEventListener('pointermove',e=>{if(!drag)return;PX=drag.px+e.clientX-drag.x;PY=drag.py+e.clientY-drag.y;fit();});
 const endDrag=()=>{drag=null;$('big').classList.remove('drag');};
 $('big').addEventListener('pointerup',endDrag);$('big').addEventListener('pointercancel',endDrag);
-$('big').addEventListener('dblclick',()=>{Z=1;PX=PY=0;fit();});
+$('big').addEventListener('dblclick',e=>{if(e.target.closest('[data-ui]'))return;Z=1;PX=PY=0;fit();});
 $('zin').onclick=()=>zoomCentre(1.5);$('zout').onclick=()=>zoomCentre(1/1.5);
 $('zpct').onclick=()=>{Z=1;PX=PY=0;fit();};
 document.addEventListener('keydown',e=>{ // ⌘Z / ⇧⌘Z / ⌘Y, except where a text field has its own undo

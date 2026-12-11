@@ -1,6 +1,8 @@
-:root{--bg:#f2f2ef;--panel:#fafaf8;--line:#e1e1dc;--line2:#c8c8c1;--ink:#141516;--mut:#74777b;--faint:#abadb0;--acc:#ff4f1f;
+/* --mut is the quietest colour for text (≥4.5:1 on panel and page); --faint is for decoration only (icons, disabled).
+   --acc marks things (borders, dots, focus); --acc-t is the accent for small text. */
+:root{--bg:#f2f2ef;--panel:#fafaf8;--line:#e1e1dc;--line2:#c8c8c1;--ink:#141516;--mut:#65686c;--faint:#9a9da1;--acc:#ff4f1f;--acc-t:#c4360b;
   --mono:ui-monospace,"SF Mono","JetBrains Mono","IBM Plex Mono",Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0f10;--panel:#151618;--line:#25272a;--line2:#373a3e;--ink:#e8eaec;--mut:#8a8f94;--faint:#575c61}}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f10;--panel:#151618;--line:#25272a;--line2:#373a3e;--ink:#e8eaec;--mut:#8a8f94;--faint:#6c7176;--acc-t:#ff6a3d}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -16,7 +18,6 @@ aside header{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
 
 .grp{display:flex;flex-direction:column;gap:7px;padding:14px 18px 15px;border-bottom:1px solid var(--line)}
 .h{display:flex;gap:10px;font-size:11px;color:var(--ink);margin-bottom:2px}
-.h .ix{color:var(--faint)}
 .row{display:flex;align-items:center;gap:10px;min-height:20px}
 .row span.n{font-size:11px;color:var(--mut);width:70px;flex:0 0 70px}
 .val{font-size:11px;color:var(--ink);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
@@ -58,7 +59,7 @@ button.pri:hover{background:var(--acc);border-color:var(--acc)}
 .flist{display:flex;flex-direction:column;gap:3px}
 .flist div{display:flex;justify-content:space-between;gap:8px;padding:3px 7px;border:1px solid var(--line);border-radius:3px;cursor:pointer;font-size:11px;color:var(--mut)}
 .flist div.on{border-color:var(--acc);color:var(--ink)}
-.hint{font-size:10.5px;color:var(--faint);line-height:1.5}
+.hint{font-size:10.5px;color:var(--mut);line-height:1.5}
 
 main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px;gap:8px}
 #stage{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
@@ -76,7 +77,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14
 .sizes .rev{display:inline-flex;padding:3px;border-radius:2px}
 .sizes{position:absolute;left:10px;bottom:10px;display:flex;align-items:flex-end;gap:8px;padding:6px 8px;border-radius:2px;box-shadow:0 0 0 1px var(--line);z-index:1}
 .recipe{flex:0 0 auto;font-size:10.5px;line-height:1.5;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
-.recipe .k{color:var(--acc)}
+.recipe .k{color:var(--acc-t)}
 .acts{display:flex;gap:6px;flex:0 0 auto}
 .acts button.act{padding:3px 9px}
 
@@ -87,14 +88,14 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14
 .art{height:clamp(52px,9vh,96px);display:flex;align-items:center;justify-content:center;border-radius:2px;padding:6px}
 .art svg{width:100%;height:100%;display:block}
 .meta{display:flex;justify-content:space-between;margin-top:3px;padding:0 2px;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
-.meta b{font-weight:500;color:var(--faint)}
-.card.sel .meta b{color:var(--acc)}
+.meta b{font-weight:500;color:var(--mut)}
+.card.sel .meta b{color:var(--acc-t);font-weight:600}
 
 @media (max-width:820px){
-  body{display:block;overflow:auto;height:auto}
-  aside{border-right:0;border-bottom:1px solid var(--line)}
-  main{padding:14px 16px}
-  #stage{height:78vh}
+  body{display:flex;flex-direction:column;overflow:auto;height:auto}
+  aside{order:1;border-right:0;border-top:1px solid var(--line);overflow:visible}
+  main{padding:12px 16px 16px}
+  #stage{height:62vh;height:62svh;flex:0 0 auto}
   .shead{flex-wrap:wrap}
   #ladder{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -111,7 +112,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14
 label.off{opacity:.38}
 /* folding groups, preset chips, undo, ladder caption */
 .h.fh{cursor:pointer;user-select:none;align-items:center}
-.h .fold{margin-left:auto;border:0;background:none;padding:0 2px;cursor:pointer;color:var(--faint);font-size:12px;line-height:1;display:flex;align-items:center;gap:5px}
+.h .fold{margin-left:auto;border:0;background:none;padding:0 2px;cursor:pointer;color:var(--mut);font-size:12px;line-height:1;display:flex;align-items:center;gap:5px}
 .h .fold::before{content:'−'}
 .grp.shut .h .fold::before{content:'+'}
 .h.fh:hover .fold{color:var(--ink)}
@@ -128,9 +129,19 @@ label.off{opacity:.38}
 .chip:hover{border-color:var(--ink);color:var(--ink)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .chip.mod{border-color:var(--ink);border-style:dashed;color:var(--ink)}
-.pstate{margin-left:auto;color:var(--acc);font-size:10.5px}
+.pstate{margin-left:auto;color:var(--acc-t);font-size:10.5px}
 .zoom button:disabled{color:var(--faint);cursor:default;background:transparent}
 .lcap{flex:0 0 auto;font-size:10.5px;color:var(--mut);padding:0 2px;margin-bottom:-3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lcap .k{color:var(--acc)}
-.lv{font-size:10px;color:var(--faint);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.card.sel .lv{color:var(--mut)}
+.lcap .k{color:var(--acc-t)}
+.lv{font-size:10px;color:var(--mut);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.card.sel .lv{color:var(--ink)}
+/* one export menu */
+.exp{position:relative}
+.exp .menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:190px;display:flex;flex-direction:column;padding:4px;
+  background:var(--panel);border:1px solid var(--line2);border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.exp .menu button{border:0;background:none;text-align:left;padding:6px 8px;border-radius:3px;font-size:11.5px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+.exp .menu button:hover,.exp .menu button:focus-visible{background:var(--line)}
+.exp .menu button span{color:var(--mut)}
+.exp .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+/* a ladder whose steps are all the same folds to its caption */
+#ladder.flat{display:none}

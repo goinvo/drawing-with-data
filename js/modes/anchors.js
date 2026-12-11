@@ -327,7 +327,7 @@ const A_KEYS=A_SCHEMA.flatMap(g=>[...(g.layer?[g.layer]:[]),...g.rows.map(r=>r[0
     const opts=a.map(o=>Array.isArray(o)?o:[o,o]).map(([val,txt])=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(txt)}</option>`).join('');
     return `<div class="row"><span class="n">${label}</span><select id="${id}">${opts}</select></div>`;};
   const html=A_SCHEMA.map(g=>`<div class="grp" data-draw="anchors"${g.layer?` data-layer="${g.layer}"`:''}${g.more?' data-more':''}>
-    <div class="h"><span class="ix"></span>${g.layer?`<label class="chk lay"><input type="checkbox" id="a_${g.layer}"${A_DEF[g.layer]?' checked':''}> ${g.title}</label>`:g.title}</div>
+    <div class="h">${g.layer?`<label class="chk lay"><input type="checkbox" id="a_${g.layer}"${A_DEF[g.layer]?' checked':''}> ${g.title}</label>`:g.title}</div>
     ${g.rows.map(row).join('')}</div>`).join('');
   $('tone').closest('.grp').insertAdjacentHTML('beforebegin',html);
   const apply=p=>{const {ink,bg,accent,...rest}=p,own=accent&&accent.toLowerCase()!=='#111111';

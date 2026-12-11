@@ -179,7 +179,7 @@ function echoInner(wall){
 }
 const linesBody=(d,o)=>(o.invert?`<rect width="${MW}" height="${MH}" fill="${o.bg}"/>`:'')+(d?`<path d="${d}" fill="${o.fg}"/>`:'');
 
-registerMode({id:'lines',label:'lines',
+registerMode({id:'lines',label:'lines',start:'contours',
   prepare:o=>{FIELD=buildField(o);},
   levels:o=>o.pattern==='contours'?[16,12,9,7,5,3]:[60,44,32,23,16,11],
   step:{caption:()=>$('pattern').value==='contours'?'fewer contour levels →':'fewer, wider-spaced lines →',
@@ -188,7 +188,7 @@ registerMode({id:'lines',label:'lines',
   fileTag:o=>o.pattern});
 
 registerPresets('lines',[
-  ['contours',{}],
+  ['contours',{tone:'dist',lweight:.4}], // distance field: isolines spread across the shape, not piled at the rim
   ['fine topo',{ldens:1.6,lweight:.3,lmod:.3}],
   ['rings',{pattern:'rings'}],
   ['spiral',{pattern:'spiral'}],

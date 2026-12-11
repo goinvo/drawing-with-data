@@ -24,14 +24,14 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
   const outside=[['clean','clean shape'],['ghost','faint'],['hide','hidden (only through windows)'],...frModes().map(id=>[id,'drawn as '+MODES[id].label])];
   const rng=(k,label,a,b,c,v)=>`<div class="row"><span class="n">${label}</span><input type="range" data-fk="${k}" min="${a}" max="${b}" step="${c}" value="${v}"><span class="val"></span></div>`;
   $('tone').closest('.grp').insertAdjacentHTML('beforebegin',`
-  <div class="grp" data-draw="frames"><div class="h"><span class="ix"></span>windows</div>
+  <div class="grp" data-draw="frames"><div class="h">windows</div>
     <div class="btns"><button class="act" data-add="square">+ square</button><button class="act" data-add="rect">+ rect</button><button class="act" data-add="circle">+ circle</button><button class="act" data-add="column">+ full-height</button><button class="act" id="f_scatter">scatter on the edge</button></div>
     <div id="f_items" class="flist"></div>
     <div class="btns"><button class="act" id="f_dup">duplicate</button><button class="act" id="f_del">delete</button><button class="act" id="f_up">forward</button><button class="act" id="f_clear">clear</button></div>
     <div class="hint">drag a window to move it · drag its corner square to resize · drag elsewhere to pan</div>
     <input type="hidden" id="f_list" value='${JSON.stringify(F_PRESETS['inverted windows'].list)}'>
   </div>
-  <div class="grp" data-draw="frames" id="f_editor"><div class="h"><span class="ix"></span>selected window</div>
+  <div class="grp" data-draw="frames" id="f_editor"><div class="h">selected window</div>
     <div class="row"><span class="n">shape</span><select data-fk="s">${F_SHAPES.map(s=>`<option>${s}</option>`).join('')}</select></div>
     <div class="row"><span class="n">inside</span><select data-fk="m">${inner.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
     <label class="chk"><input type="checkbox" data-fk="i"> invert inside the window</label>
@@ -39,7 +39,7 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
     ${rng('x','x',-.2,1.2,.005,.5)}${rng('y','y',-.2,1.2,.005,.5)}${rng('w','width',.04,1.2,.005,.3)}${rng('h','height',.04,1.6,.005,.3)}
     ${rng('r','rotate',-45,45,1,0)}${rng('z','zoom',1.2,5,.1,2.2)}${rng('n','columns',3,40,1,10)}
   </div>
-  <div class="grp" data-draw="frames"><div class="h"><span class="ix"></span>whole shape</div>
+  <div class="grp" data-draw="frames"><div class="h">whole shape</div>
     <div class="row"><span class="n">outside</span>${sel('f_outside',outside)}</div>
     <div class="btns"><button class="act" id="f_flip">flip inside ↔ outside</button></div>
     <div class="row"><span class="n">round</span><input type="range" id="f_round" min="0" max="20" step="0.5" value="0"><span class="val"></span></div>

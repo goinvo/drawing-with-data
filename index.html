@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.5.0">
+<link rel="stylesheet" href="css/app.css?v=0.5.1">
 </head>
 <body>
 <aside>
@@ -14,24 +14,24 @@
         <circle cx="3" cy="3" r="1"/><circle cx="9" cy="3" r="2"/><circle cx="15" cy="3" r="1"/>
         <circle cx="3" cy="9" r="2"/><circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="2"/>
         <circle cx="3" cy="15" r="1"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="1"/></g></svg>
-      drawing-with-data <span class="tag">v0.5</span>
+      Drawing with Data <span class="tag">v0.5</span>
     </div>
     <div class="sub">Draw with data. Resample a silhouette into marks, digits and lines at descending resolutions, then pick the coarsest one that still reads.</div>
   </header>
 
   <div class="grp" data-nofold>
-    <div class="h"><span class="ix">00</span>draw<button class="lnk" id="foldAll" title="open or close every settings group">open all</button></div>
+    <div class="h">draw<button class="lnk" id="foldAll" title="open or close every settings group">open all</button></div>
     <div class="seg" id="draw"></div>
     <div class="hint" id="drawHint"></div>
   </div>
 
   <div class="grp" data-nofold id="presetGrp">
-    <div class="h"><span class="ix"></span>presets<span class="pstate" id="pstate"></span></div>
+    <div class="h">presets<span class="pstate" id="pstate"></span></div>
     <div class="chips" id="presets"></div>
   </div>
 
   <div class="grp">
-    <div class="h"><span class="ix">01</span>source</div>
+    <div class="h">source</div>
     <select id="shape">
       <option value="heart" selected>heart</option>
       <option value="circle">circle</option>
@@ -72,14 +72,14 @@
   </div>
 
   <div class="grp" data-draw="tiles">
-    <div class="h"><span class="ix"></span>grid</div>
+    <div class="h">grid</div>
     <div class="seg" id="mode"><button data-v="uniform" class="on">uniform</button><button data-v="adaptive">adaptive</button></div>
     <div class="row"><span class="n">detail</span><input type="range" id="detail" min="0.5" max="2" step="0.05" value="1"><span class="val"></span></div>
     <div class="row"><span class="n">stagger</span><input type="range" id="stagger" min="0" max="0.5" step="0.01" value="0"><span class="val"></span></div>
   </div>
 
   <div class="grp" data-draw="tiles">
-    <div class="h"><span class="ix"></span>symbols</div>
+    <div class="h">symbols</div>
     <select id="symbols">
       <optgroup label="data">
         <option value="binary">binary 0 / 1</option>
@@ -104,7 +104,7 @@
   </div>
 
   <div class="grp" data-draw="lines">
-    <div class="h"><span class="ix"></span>contours &amp; rings</div>
+    <div class="h">contours &amp; rings</div>
     <select id="pattern">
       <option value="contours" selected>contours (isolines)</option>
       <option value="rings">concentric rings</option>
@@ -139,7 +139,7 @@
   </div>
 
   <div class="grp" data-draw="tiles lines frames">
-    <div class="h"><span class="ix"></span>tone</div>
+    <div class="h">tone</div>
     <select id="tone">
       <option value="depth" selected>depth from edge</option>
       <option value="dist">distance field</option>
@@ -173,7 +173,7 @@
   </div>
 
   <div class="grp" data-draw="tiles" data-more>
-    <div class="h"><span class="ix"></span>tile</div>
+    <div class="h">tile</div>
     <div class="row"><span class="n">round</span><input type="range" id="round" min="0" max="1" step="0.02" value="0.34"><span class="val"></span></div>
     <div class="row"><span class="n">gutter</span><input type="range" id="gutter" min="0" max="0.45" step="0.01" value="0.1"><span class="val"></span></div>
     <div class="row"><span class="n">size by cov</span><input type="range" id="sizecov" min="0" max="1" step="0.02" value="0"><span class="val"></span></div>
@@ -181,7 +181,7 @@
   </div>
 
   <div class="grp" data-draw="tiles" data-more>
-    <div class="h"><span class="ix"></span>threshold</div>
+    <div class="h">threshold</div>
     <div class="row"><span class="n">fill</span><input type="range" id="thr" min="0.05" max="0.85" step="0.01" value="0.4"><span class="val"></span></div>
     <div class="row"><span class="n">hatch</span><input type="range" id="hatch" min="0" max="0.5" step="0.01" value="0.14"><span class="val"></span></div>
     <div class="row"><span class="n">despeckle</span><input type="range" id="desp" min="0" max="0.6" step="0.01" value="0"><span class="val"></span></div>
@@ -189,7 +189,7 @@
   </div>
 
   <div class="grp" data-more>
-    <div class="h"><span class="ix"></span>random</div>
+    <div class="h">random</div>
     <div class="row" data-draw="tiles lines frames"><span class="n">noise</span><input type="range" id="noise" min="0" max="0.5" step="0.01" value="0"><span class="val"></span></div>
     <div class="row" data-draw="tiles lines frames"><span class="n">jitter</span><input type="range" id="jitter" min="0" max="0.6" step="0.01" value="0"><span class="val"></span></div>
     <div class="row" data-draw="tiles lines frames"><span class="n">dropout</span><input type="range" id="drop" min="0" max="0.6" step="0.01" value="0"><span class="val"></span></div>
@@ -197,7 +197,7 @@
   </div>
 
   <div class="grp">
-    <div class="h"><span class="ix"></span>render</div>
+    <div class="h">render</div>
     <div class="row"><span class="n">ink</span><input type="color" id="ink" value="#16181a">
       <span class="n" style="width:auto;flex:0 0 auto;margin-left:10px">paper</span><input type="color" id="paper" value="#ffffff"></div>
     <label class="chk"><input type="checkbox" id="invert"> invert</label>
@@ -213,10 +213,15 @@
       <div class="zoom" title="scroll to zoom · drag to pan · double-click to fit">
         <button id="zout" aria-label="zoom out">−</button><button id="zpct" aria-label="fit to view">fit</button><button id="zin" aria-label="zoom in">+</button>
       </div>
-      <div class="acts">
-        <button class="act" id="link">copy link</button>
-        <button class="act" id="copy">copy svg</button>
-        <button class="act pri" id="dl">download .svg</button>
+      <div class="acts exp">
+        <button class="act pri" id="exp" aria-haspopup="menu" aria-expanded="false">export ▾</button>
+        <div class="menu" id="expMenu" role="menu" hidden>
+          <button role="menuitem" id="dl">download .svg <span>vector</span></button>
+          <button role="menuitem" id="dlpng">download .png <span>2×</span></button>
+          <hr>
+          <button role="menuitem" id="copy">copy svg</button>
+          <button role="menuitem" id="link">copy link <span>recipe</span></button>
+        </div>
       </div></div>
     <div id="big"><div class="sizes" id="sizes" title="at small sizes"></div><div id="view"></div></div>
   </section>
@@ -224,19 +229,19 @@
   <div id="ladder"></div>
   <div class="recipe"><span class="k">recipe</span> <span id="recipe"></span></div>
 </main>
-<script src="js/core/registry.js?v=0.5.0"></script>
-<script src="js/core/sources.js?v=0.5.0"></script>
-<script src="js/core/glyphs.js?v=0.5.0"></script>
-<script src="js/core/field.js?v=0.5.0"></script>
-<script src="js/core/trace.js?v=0.5.0"></script>
-<script src="js/core/outline.js?v=0.5.0"></script>
-<script src="js/modes/tiles.js?v=0.5.0"></script>
-<script src="js/modes/lines.js?v=0.5.0"></script>
-<script src="js/modes/anchors.js?v=0.5.0"></script>
-<script src="js/modes/heat.js?v=0.5.0"></script>
-<script src="js/modes/figure.js?v=0.5.0"></script>
-<script src="js/modes/slices.js?v=0.5.0"></script>
-<script src="js/modes/frames.js?v=0.5.0"></script>
-<script src="js/core/app.js?v=0.5.0"></script>
+<script src="js/core/registry.js?v=0.5.1"></script>
+<script src="js/core/sources.js?v=0.5.1"></script>
+<script src="js/core/glyphs.js?v=0.5.1"></script>
+<script src="js/core/field.js?v=0.5.1"></script>
+<script src="js/core/trace.js?v=0.5.1"></script>
+<script src="js/core/outline.js?v=0.5.1"></script>
+<script src="js/modes/tiles.js?v=0.5.1"></script>
+<script src="js/modes/lines.js?v=0.5.1"></script>
+<script src="js/modes/anchors.js?v=0.5.1"></script>
+<script src="js/modes/heat.js?v=0.5.1"></script>
+<script src="js/modes/figure.js?v=0.5.1"></script>
+<script src="js/modes/slices.js?v=0.5.1"></script>
+<script src="js/modes/frames.js?v=0.5.1"></script>
+<script src="js/core/app.js?v=0.5.1"></script>
 </body>
 </html>

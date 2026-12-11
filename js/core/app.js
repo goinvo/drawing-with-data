@@ -114,7 +114,6 @@ function syncUI(){
   {const md=MODES[DRAW];if(md&&md.sync)md.sync();}
   $('drawHint').textContent=MODE_DESC[DRAW]||'';
   syncPresets();syncFolds();
-  let i=0;document.querySelectorAll('aside .grp').forEach(g=>{if(!g.hidden)g.querySelector('.ix').textContent=String(i++).padStart(2,'0');});
 }
 function drawRamp(o){
   const box=$('ramp'); box.innerHTML='';
@@ -145,7 +144,11 @@ function draw(){
   LEVELS=mode.levels(o);
   panels=LEVELS.map(l=>mode.panel(l,o));
   const lad=$('ladder'); lad.innerHTML='';
-  $('lcap').textContent=mode.step?mode.step.caption(o):'';
+  // every step drawn the same (e.g. frames with no window drawn by another mode): fold the ladder to its caption
+  const same=q=>{const ids=[...q.body.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);let t=q.body; // ids differ per panel: number them in order
+    ids.forEach((id,k)=>{t=t.split('"'+id+'"').join('"§'+k+'"').split('#'+id+')').join('#§'+k+')').split('#'+id+'"').join('#§'+k+'"');});return t;};
+  const s0=same(panels[0]),flat=panels.every(q=>same(q)===s0); lad.classList.toggle('flat',flat);
+  $('lcap').textContent=mode.step?mode.step.caption(o):flat?'every step is the same here':'';
   const lv=i=>mode.step?mode.step.value(LEVELS[i],i,o):'';
   panels.forEach((p,i)=>{
     const el=document.createElement('div');
@@ -224,18 +227,39 @@ function exportSVG(){
   const p=panels[sel];
   return `<svg viewBox="${p.vb}" width="${MW}" height="${MH}" xmlns="http://www.w3.org/2000/svg"><!-- drawing with data | [${sel}] ${p.count} ${p.unit} | ${recipeText().replace(/--/g,'-')} -->${p.body}</svg>`;
 }
-function flash(id,msg){const b=$(id),t=b.textContent;b.textContent=msg;setTimeout(()=>b.textContent=t,1100);}
-$('dl').onclick=()=>{const b=new Blob([exportSVG()],{type:'image/svg+xml'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(b);
-  const ts=new Date().toTimeString().slice(0,8).replace(/:/g,'');
-  const mode=MODES[DRAW];a.download=`drawing-with-data-${mode.fileTag?mode.fileTag(opts()):DRAW}-l${sel}-s${V('seed')|0}-${ts}.svg`;a.click();};
-$('copy').onclick=async()=>{await navigator.clipboard.writeText(exportSVG());flash('copy','copied');};
-$('link').onclick=async()=>{await navigator.clipboard.writeText(location.href);flash('link','copied');};
+function flash(id,msg){const b=$(id);b.dataset.t??=b.textContent;b.textContent=msg;clearTimeout(b._ft);b._ft=setTimeout(()=>b.textContent=b.dataset.t,1100);}
+$('dl').onclick=()=>save(new Blob([exportSVG()],{type:'image/svg+xml'}),exportName('svg'));
+function exportName(ext){const ts=new Date().toTimeString().slice(0,8).replace(/:/g,''),mode=MODES[DRAW];
+  return `drawing-with-data-${mode.fileTag?mode.fileTag(opts()):DRAW}-l${sel}-s${V('seed')|0}-${ts}.${ext}`;}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+$('dlpng').onclick=()=>{ // the export SVG drawn at twice its size on the paper colour
+  const o=opts(),img=new Image(),url=URL.createObjectURL(new Blob([exportSVG()],{type:'image/svg+xml'}));
+  img.onload=()=>{const c=document.createElement('canvas');c.width=MW*2;c.height=MH*2;const g=c.getContext('2d');
+    g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    c.toBlob(b=>save(b,exportName('png')),'image/png');};
+  img.src=url;};
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(exportSVG());flash('exp','copied svg');};
+$('link').onclick=async()=>{await navigator.clipboard.writeText(location.href);flash('exp','copied link');};
+{ // the export menu: opens under its button, closes on a pick, a click elsewhere or Escape
+  const btn=$('exp'),menu=$('expMenu'),show=on=>{menu.hidden=!on;btn.setAttribute('aria-expanded',on);if(on)menu.querySelector('button').focus();};
+  btn.onclick=e=>{e.stopPropagation();show(menu.hidden);};
+  menu.addEventListener('click',e=>{if(e.target.closest('button'))show(false);});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.exp'))show(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){show(false);btn.focus();}});
+}
 
 /* ---------- events ---------- */
 $('draw').innerHTML=MODE_ORDER.map(id=>`<button data-v="${id}"${id===DRAW?' class="on"':''} title="${MODE_DESC[id]||''}">${MODES[id].label}</button>`).join('');
 $('dice').onclick=()=>{$('seed').value=Math.floor(Math.random()*99999);render();};
-document.querySelectorAll('#draw button').forEach(b=>b.onclick=()=>{DRAW=b.dataset.v;render();});
+/* A mode can name a start preset: the first time it is picked from the switch with its own settings untouched,
+   that preset is applied (one undo step with the switch). Stored defaults never change, so old links still read the same. */
+const DEFSTATE={},STARTED={};
+function enterMode(d){const m=MODES[d],P=PRESETS[d];
+  if(m.start==null||!P||STARTED[d]||modeState(d)!==DEFSTATE[d])return false;
+  const i=P.list.findIndex(([n])=>n===m.start);if(i<0)return false;
+  STARTED[d]=true;commitHistory();DRAW=d;P.apply(P.list[i][1]);
+  (PSNAP[d]||(PSNAP[d]={}))[i]=modeState(d);PLAST[d]=i;HFORCE=true;return true;}
+document.querySelectorAll('#draw button').forEach(b=>b.onclick=()=>{const d=b.dataset.v;if(!enterMode(d))DRAW=d;render();});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.v;render();});
 document.querySelector('aside').addEventListener('input',e=>{
   const id=e.target.id;
@@ -288,5 +312,6 @@ $('data').value=randomWalk(7);
 DEFAULTS=readState();
 // presets with no settings of their own are the defaults: snapshot them before any recipe from the URL is applied
 for(const id in PRESETS){const i=PRESETS[id].list.findIndex(([,p])=>!Object.keys(p).length);if(i>=0)PSNAP[id]={[i]:modeState(id)};}
-if(location.hash.length>1) applyState(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+for(const id of MODE_ORDER)DEFSTATE[id]=modeState(id);
+if(location.hash.length>1){applyState(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));STARTED[DRAW]=true;}
 parseData();buildFromShape();draw();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.5.3">
+<link rel="stylesheet" href="css/app.css?v=0.6.0">
 </head>
 <body>
 <aside>
@@ -14,19 +14,19 @@
         <circle cx="3" cy="3" r="1"/><circle cx="9" cy="3" r="2"/><circle cx="15" cy="3" r="1"/>
         <circle cx="3" cy="9" r="2"/><circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="2"/>
         <circle cx="3" cy="15" r="1"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="1"/></g></svg>
-      Drawing with Data <span class="tag">v0.5</span>
+      Drawing with Data <span class="tag">v0.6</span>
     </div>
-    <div class="sub">Draw with data. Resample a silhouette into marks, digits and lines at descending resolutions, then pick the coarsest one that still reads.</div>
+    <div class="sub">Resample a shape into marks, lines and digits at six resolutions, then pick the coarsest one that still reads.</div>
   </header>
 
-  <div class="grp" data-nofold>
-    <div class="h">draw</div>
+  <div class="grp step" data-nofold>
+    <div class="h"><span class="num">1</span>mode</div>
     <div class="seg" id="draw"></div>
     <div class="hint" id="drawHint"></div>
   </div>
 
-  <div class="grp">
-    <div class="h">source</div>
+  <div class="grp step">
+    <div class="h"><span class="num">2</span>source</div>
     <select id="shape">
       <option value="heart" selected>heart</option>
       <option value="circle">circle</option>
@@ -66,9 +66,9 @@
     </div>
   </div>
 
-  <div class="grp" data-nofold id="presetGrp">
-    <div class="h">presets<span class="pstate" id="pstate"></span>
-      <span class="hist"><button id="undo" title="undo (⌘Z)">↶ undo</button><button id="redo" title="redo (⇧⌘Z)">redo ↷</button></span></div>
+  <div class="grp step" data-nofold id="presetGrp">
+    <div class="h"><span class="num">3</span>try a preset<span class="pstate" id="pstate"></span>
+      <span class="hist"><button id="undo" title="undo (⌘Z)">undo</button><button id="redo" title="redo (⇧⌘Z)">redo</button></span></div>
     <div class="ptiles" id="presets"></div>
     <button class="lnk more" id="pmore" hidden></button>
   </div>
@@ -229,22 +229,22 @@
       </div></div>
     <div id="big"><div class="sizes" id="sizes" title="at small sizes"></div><div id="view"></div></div>
   </section>
-  <div class="lcap"><span class="k">ladder</span> <span id="lcap"></span></div>
+  <div class="lcap"><span class="k">ladder</span><span class="lsub">pick the coarsest that still reads</span><span id="lcap"></span></div>
   <div id="ladder"></div>
   <div class="recipe"><span class="k">recipe</span> <span id="recipe"></span></div>
 </main>
-<script src="js/core/registry.js?v=0.5.3"></script>
-<script src="js/core/sources.js?v=0.5.3"></script>
-<script src="js/core/glyphs.js?v=0.5.3"></script>
-<script src="js/core/field.js?v=0.5.3"></script>
-<script src="js/core/trace.js?v=0.5.3"></script>
-<script src="js/core/outline.js?v=0.5.3"></script>
-<script src="js/modes/tiles.js?v=0.5.3"></script>
-<script src="js/modes/lines.js?v=0.5.3"></script>
-<script src="js/modes/anchors.js?v=0.5.3"></script>
-<script src="js/modes/heat.js?v=0.5.3"></script>
-<script src="js/modes/slices.js?v=0.5.3"></script>
-<script src="js/modes/frames.js?v=0.5.3"></script>
-<script src="js/core/app.js?v=0.5.3"></script>
+<script src="js/core/registry.js?v=0.6.0"></script>
+<script src="js/core/sources.js?v=0.6.0"></script>
+<script src="js/core/glyphs.js?v=0.6.0"></script>
+<script src="js/core/field.js?v=0.6.0"></script>
+<script src="js/core/trace.js?v=0.6.0"></script>
+<script src="js/core/outline.js?v=0.6.0"></script>
+<script src="js/modes/tiles.js?v=0.6.0"></script>
+<script src="js/modes/lines.js?v=0.6.0"></script>
+<script src="js/modes/anchors.js?v=0.6.0"></script>
+<script src="js/modes/heat.js?v=0.6.0"></script>
+<script src="js/modes/slices.js?v=0.6.0"></script>
+<script src="js/modes/frames.js?v=0.6.0"></script>
+<script src="js/core/app.js?v=0.6.0"></script>
 </body>
 </html>

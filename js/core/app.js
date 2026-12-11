@@ -190,7 +190,7 @@ function draw(){
   // every step drawn the same (e.g. frames with no window drawn by another mode): fold the ladder to its caption
   const same=q=>{const ids=[...q.body.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);let t=q.body; // ids differ per panel: number them in order
     ids.forEach((id,k)=>{t=t.split('"'+id+'"').join('"§'+k+'"').split('#'+id+')').join('#§'+k+')').split('#'+id+'"').join('#§'+k+'"');});return t;};
-  const s0=same(panels[0]),flat=panels.every(q=>same(q)===s0); lad.classList.toggle('flat',flat);
+  const s0=same(panels[0]),flat=panels.every(q=>same(q)===s0); lad.classList.toggle('flat',flat);document.querySelector('.lcap').classList.toggle('flat',flat);
   $('lcap').textContent=mode.step?mode.step.caption(o):flat?'every step is the same here':'';
   const lv=i=>mode.step?mode.step.value(LEVELS[i],i,o):'';
   panels.forEach((p,i)=>{
@@ -198,7 +198,7 @@ function draw(){
     el.className='card'+(i===sel?' sel':'');
     el.title='Show this variation';
     el.innerHTML=`<div class="art" style="background:${o.bg}">${svgOf(p)}</div>
-      <div class="meta"><b>[${i}]</b><span>${p.count} ${p.unit}</span></div>${lv(i)?`<div class="lv">${lv(i)}</div>`:''}`;
+      <div class="meta"><b>${i}</b><span>${p.count} ${p.unit}</span></div>${lv(i)?`<div class="lv">${lv(i)}</div>`:''}`;
     el.onclick=()=>{sel=i;render();};
     lad.appendChild(el);
   });
@@ -219,7 +219,9 @@ function draw(){
     const o2={...o,invert:!o.invert};o2.fg=o2.invert?o2.paper:o2.ink;o2.bg=o2.invert?o2.ink:o2.paper;
     const r=mode.panel(LEVELS[sel],o2);
     $('sizes').insertAdjacentHTML('beforeend',`<span class="rev" title="reversed" style="background:${o2.bg}">${svgOf(r,'height="32"')}</span>`);}
-  $('slabel').textContent=`${mode.label}  ·  ${PRESETS[DRAW]?PNOW:'custom'}  ·  ${MW}×${MH}`;
+  { // status: the mode (strongest), the preset, then the canvas in mono
+    const el=$('slabel');el.innerHTML='<b class="sm"></b><span class="sp"></span><span class="sd"></span>';
+    el.children[0].textContent=mode.label;el.children[1].textContent=PRESETS[DRAW]?PNOW:'custom';el.children[2].textContent=`${MW}×${MH}`;}
   if(FADE){FADE=false;const v=$('view');v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade');}
   $('recipe').textContent=recipeText();
   fit(); writeHash(); noteHistory(); scheduleThumbs();

@@ -17,9 +17,9 @@ const HP=(()=>{
     'Heat':           { style:'smooth', ramp:'heat', t0:0.14, blur:0.05, core:0.85, cols:7, margin:1, dot:0.05, mark:'dot', dotScale:false, dotsInside:false, merge:'region', norm:false, vary:0.35, peaks:false, ink:'#111111', bg:'#ffffff' },
     'Topo bands':     { style:'bands', ramp:'mono', levels:4, t0:0.2, blur:0.03, core:0.8, cols:6, margin:1, dot:0.06, mark:'dot', merge:'region', norm:false, vary:0.2, ink:'#111111', bg:'#ffffff' },
     'Isolines':       { style:'isolines', levels:5, t0:0.15, blur:0.035, core:0.9, stroke:1.1, cols:6, margin:1, dot:0.06, mark:'dot', merge:'region', norm:true, ink:'#111111', bg:'#ffffff' },
-    'Clusters':       { style:'tinted', ramp:'mono', t0:0.3, blur:0.04, stroke:2.6, cols:8, margin:0, dot:0.05, mark:'dot', dotsInside:true, merge:'region', norm:true, peaks:true, ink:'#111111', bg:'#ffffff' },
+    'Tinted':         { style:'tinted', ramp:'mono', t0:0.3, blur:0.04, stroke:1.4, cols:8, margin:0, dot:0.05, mark:'dot', dotsInside:true, merge:'region', norm:true, peaks:false, ink:'#111111', bg:'#ffffff' },
     'Sketch':         { style:'outline', double:true, gap:0.1, t0:0.34, blur:0.035, cols:5, margin:1, dot:0.07, mark:'dot', dotScale:false, dotsInside:false, stroke:2.2, merge:'region', norm:true, peaks:false, ink:'#111111', bg:'#ffffff' },
-    'Mark':           { style:'bands', ramp:'red', levels:3, t0:0.3, blur:0.04, cols:4, margin:0, dot:0.1, mark:'dot', dotScale:false, dotsInside:false, merge:'region', norm:true, vary:0, ink:'#111111', bg:'#ffffff' },
+    'Mark':           { style:'bands', ramp:'red', levels:3, t0:0.3, blur:0.04, cols:4, margin:0, dot:0.06, mark:'dot', dotScale:false, dotsInside:true, merge:'region', norm:true, vary:0, ink:'#111111', bg:'#ffffff' },
   };
   const DEFAULTS = { merge:'region', blur:0.04, core:0, t0:0.3, vary:0, seed:11, norm:true, keepThin:true, style:'outline', levels:4, stroke:2, double:false, gap:0.1, ramp:'heat',
     cols:5, margin:1, ox:0.5, oy:0.5, dot:0.07, mark:'dot', dotScale:false, dotsInside:false, peaks:false, ink:'#111111', bg:'#ffffff' };

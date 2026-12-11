@@ -5,11 +5,11 @@
 const SL=(()=>{
   let base=null, MESH=null; // base: { w, h, dist } of the source; MESH: { id, tris } of the loaded model
   const PRESETS = {
-    'Inflated':        { model:'inflated', inflate:0.5, slices:6, cols:12, dot:0.92, exag:2.6, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.8 },
+    'Inflated':        { model:'inflated', inflate:0.5, slices:5, cols:12, dot:0.65, exag:3, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.8 }, // smaller dots, wider gaps: each slice reads on its own
     'Negative slices': { carve:true, carveYaw:38, carvePitch:14, hollow:false, slices:5, cols:18, dot:0.9, negative:true, margin:3, exag:1.6, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.4 },
     'X-ray (front)':   { hollow:false, slices:10, cols:14, dot:0.92, exag:2, viewYaw:0, viewPitch:0, fade:0, alpha:0.3, frames:false, labels:'none' },
     'Assembled depth':  { hollow:false, slices:5, cols:22, shape:'square', dot:0.86, assemble:true, assembleBy:'front', exag:2.2, viewYaw:38, viewPitch:14, carveYaw:38, carvePitch:14, fade:0.6, alpha:1, frames:true, labels:'index', pad:0.5 },
-    'Hollow':          { hollow:true, wall:0.1, slices:7, cols:16, dot:0.9, exag:2.2, viewYaw:38, viewPitch:14, fade:0.55, alpha:0.8, frames:true, labels:'index', pad:0.6 },
+    'Hollow':          { hollow:true, wall:0.1, slices:5, cols:16, dot:0.6, exag:3, viewYaw:38, viewPitch:14, fade:0.55, alpha:0.8, frames:true, labels:'index', pad:0.6 },
   };
   const DEFAULTS = { hollow:false, wall:0.1, inflate:0.5, mYaw:0, mPitch:0, mRoll:0,
     slices:5, cols:10, dot:0.95, sizeByDepth:false, shape:'circle', solid:false, negative:false, margin:1, carve:true, carveYaw:38, carvePitch:14, carveShape:'silhouette', carveFollow:false, assemble:false, assembleBy:'front', exag:2.6, viewYaw:38, viewPitch:14,
@@ -293,7 +293,8 @@ const SL=(()=>{
 
 /* ---------- controls (ids s_<key>) ---------- */
 const S_PRE=([n,p])=>[n.toLowerCase(),(({ink,bg,seed,model,...d})=>d)(p)];
-const S_DEF={...(({ink,bg,model,vessels,...d})=>d)(SL.DEFAULTS),...S_PRE(['',SL.PRESETS['Inflated']])[1]};
+// the defaults are the original inflated look, frozen so old links keep drawing the same; a new visit starts on the refined preset (start)
+const S_DEF={...(({ink,bg,model,vessels,...d})=>d)(SL.DEFAULTS),...S_PRE(['',{...SL.PRESETS['Inflated'],slices:6,dot:0.92,exag:2.6}])[1]};
 const SUI=schemaControls({prefix:'s_',draw:'slices',defs:S_DEF,schema:[
   {title:'volume',presets:true,rows:[['inflate','range','inflate',.1,.9,.02],['hollow','check','hollow (3D models)'],['wall','range','wall',.04,.2,.01],
     ['mYaw','range','turn',-90,90,1],['mPitch','range','tilt',-90,90,1],['mRoll','range','roll',-90,90,1]]},
@@ -311,7 +312,7 @@ SUI.presets(Object.entries(SL.PRESETS).map(S_PRE),p=>SUI.set({...S_DEF,...p}));
 // The ladder steps the grid: a fine dot matrix at the left, a coarse one at the right.
 const S_COLS=[2,1.4,1,.75,.55,.4];
 const slicesUseMesh=()=>$('shape').value==='model'&&!!MODEL;
-registerMode({id:'slices',label:'slices',frameable:false,
+registerMode({id:'slices',label:'slices',start:'inflated',frameable:false,
   levels:()=>[0,1,2,3,4,5],
   step:{caption:()=>'coarser dot grid →',value:k=>`${Math.max(4,Math.round($('s_cols').value*S_COLS[k]))} columns`},
   panel(k,o){

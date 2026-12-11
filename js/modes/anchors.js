@@ -12,10 +12,10 @@ const AP=(()=>{
     'reds': ['#c8102e', '#ff5a5f', '#7a0015'],
   };
   const PRESETS = {
-    'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:2, edgeW:0.7, eps:6 },
-    'Node network':    { ...OFF, nodes:true, nodeN:6, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary', edges:true, edgeMode:'mst', extra:1, edgeW:1.8, eps:10 },
+    'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'region', edgeW:0.7, eps:4, links:true, linkMode:'chords', skip:5, linkW:0.25, dotted:true }, // a closed figure with dotted sight-lines across it
+    'Node network':    { ...OFF, nodes:true, nodeN:10, nodeMethod:'corners', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary', edges:true, edgeMode:'region', edgeW:1.8, eps:6 }, // corners keep the shape's notches and tips
     'Facets':          { ...OFF, fill:true, eps:14, snap:8, fillShape:'poly', explode:0.05, accent:'#111111', fillOp:1 },
-    'Chords':          { ...OFF, links:true, pts:true, eps:5, linkMode:'chords', skip:3, linkW:0.5, ptSize:1, labels:'none' },
+    'Chords':          { ...OFF, links:true, pts:false, eps:2, linkMode:'chords', skip:7, linkW:0.35, labels:'none' }, // many points, long skips: a woven band that keeps the outline
   };
   const DEFAULTS = { eps:8, snap:0, jitter:0, explode:0, rot:0, seed:5,
     pts:true, ptSize:1.2, ptMark:'dot', labels:'none', labelSize:2,

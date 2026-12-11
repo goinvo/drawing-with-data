@@ -12,7 +12,7 @@ const F_PRESETS={
   'data windows':{list:[FR('square',.7,.22,.3,'tiles'),FR('square',.17,.55,.22,'lines'),FR('square',.63,.82,.28,'anchors')],outside:'clean',round:0},
   'flipped':{list:[FR('square',.7,.22,.3,'clean',false),FR('square',.17,.55,.22,'clean',false),FR('square',.63,.82,.28,'clean',false)],outside:'tiles',round:9},
   'column':{list:[FR('rect',.64,.5,.3,'tiles',true,{fh:true})],outside:'clean',round:0},
-  'loupe':{list:[FR('circle',.55,.68,.38,'magnify',false)],outside:'clean',round:0},
+  'loupe':{list:[FR('circle',.5,.22,.36,'magnify',false)],outside:'clean',round:0},
 };
 // FPANEL: the stage panel is open (closed with ×/Esc, reopened by picking a window); on a phone it waits for a tap
 let FSEL=0,FPANEL=!matchMedia('(max-width:820px)').matches;

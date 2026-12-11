@@ -174,8 +174,8 @@ label.off{opacity:.38}
 .pt.mod{border-color:var(--ink);border-style:dashed}
 .pt.mod .pn{color:var(--ink)}
 .lnk.more{margin:2px 0 0;align-self:flex-start}
-/* a mode's panel on the stage (frames: the selected window) */
-.fpanel{position:absolute;z-index:3;width:228px;max-height:calc(100% - 16px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px 10px 10px;
+/* a mode's panel on the stage (frames: the selected window), pinned top-right */
+.fpanel{position:absolute;top:12px;right:12px;z-index:3;width:228px;max-height:calc(100% - 16px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:8px 10px 10px;
   background:var(--panel);border:1px solid var(--line2);border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.1);cursor:default;color:var(--ink)}
 .fpanel .fph{display:flex;align-items:center;gap:4px;font-size:11px;margin:0 -2px 1px 0}
 .fpanel .fph b{font-weight:600;white-space:nowrap}
@@ -221,3 +221,55 @@ aside>header,aside>.grp.step{background:var(--panel)}
 #draw button.on{font-weight:600;color:var(--panel)}
 #drawHint{font-size:11px}
 .lcap.flat .lsub{display:none}
+
+/* ---------- v0.7: source first, a finish line on the stage, drop to load, keys, side panel, density ---------- */
+.lcap .num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--panel);
+  font-size:10.5px;font-weight:700;line-height:1;flex:0 0 auto;align-self:center}
+.samples{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:11px;color:var(--mut)}
+.samples .lnk{margin:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.samples .lnk:hover{text-decoration-color:currentColor}
+aside header{position:relative}
+.brand{white-space:nowrap}
+.hlinks{position:absolute;top:7px;right:14px;display:flex;gap:12px}
+.hlinks .lnk{margin:0;font-size:10.5px;font-weight:400;letter-spacing:0}
+.hlinks .lnk:hover,.samples .lnk:hover{color:var(--acc-t)}
+/* the drop note sits low on the stage while a built-in sample is the source */
+.dropnote{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;border:1px dashed var(--line2);background:color-mix(in srgb,var(--panel) 88%,transparent);
+  color:var(--mut);font:inherit;font-size:11px;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.dropnote:hover{color:var(--ink);border-color:var(--ink)}
+.dropnote[hidden]{display:none}
+.dropzone{position:fixed;inset:10px;z-index:20;display:flex;align-items:center;justify-content:center;border:2px dashed var(--acc);border-radius:10px;
+  background:color-mix(in srgb,var(--panel) 82%,transparent);pointer-events:none}
+.dropzone[hidden]{display:none}
+.dropzone span{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+/* hide the side panel for a full-size stage */
+.ib.side{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;margin:0 -4px 0 -8px;border:1px solid transparent;border-radius:4px;background:none;color:var(--mut);cursor:pointer;padding:0}
+.ib.side:hover{color:var(--ink);border-color:var(--line2)}
+body.noside .ib.side{color:var(--ink)}
+#slabel{min-width:0}
+.shead>.ib.side+#slabel{margin-right:auto}
+body.noside{grid-template-columns:0 1fr}
+body.noside aside{visibility:hidden;border:0}
+/* keyboard sheet */
+#keys{border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);padding:18px 22px 20px;min-width:330px;font:inherit;font-size:11.5px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+#keys::backdrop{background:rgba(0,0,0,.25)}
+#keys .kh{display:flex;align-items:baseline;margin-bottom:14px}
+#keys .kh b{font-size:14px;letter-spacing:-.02em}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0}
+#keys dt{font-weight:600;white-space:nowrap}
+#keys dd{margin:0;color:var(--mut)}
+/* compact: for people who know the tool — the same controls, less guidance and less air */
+body.compact .sub,body.compact #drawHint,body.compact .hint,body.compact .samples,body.compact .h .num,body.compact .lcap .num,body.compact .lcap .lsub,body.compact .dropnote{display:none}
+body.compact aside header{padding:14px 16px 12px}
+body.compact .grp,body.compact .grp.step{padding:12px 16px 14px;gap:7px}
+body.compact .sbar~.grp.shut{padding:9px 16px}
+body.compact .grp.step>.h{font-size:12.5px;margin-bottom:2px}
+body.compact .sbar{padding:14px 16px 4px}
+body.compact #draw button{padding:6px 4px}
+body.compact .ptiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.compact main{padding:10px 12px;gap:8px}
+@media (max-width:820px){.ib.side,.hlinks #keysBtn{display:none}body.noside aside{visibility:visible}}
+body.compact .brand .tag{display:none}
+body.compact .hlinks{position:static;margin-left:auto}
+/* phones: no dragging files in, and the ladder line has to fit */
+@media (max-width:820px){.dropnote{display:none}.lcap .lsub{display:none}.lcap{overflow:hidden}}

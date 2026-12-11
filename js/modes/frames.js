@@ -42,7 +42,7 @@ const frModes=()=>MODE_ORDER.filter(id=>id!=='frames'&&MODES[id].frameable!==fal
     <div class="row"><span class="n">labels</span>${sel('f_labels',[['none','none'],['id','window number'],['coord','position'],['coverage','coverage %']])}</div>
     <div class="row"><span class="n">bar gap</span><input type="range" id="f_bgap" min="0" max="0.5" step="0.01" value="0.12"><span class="val"></span></div>
   </div>`);
-  // the selected window's settings sit on the stage, beside the window (placed after every fit, see framesPlace)
+  // the selected window's settings sit on the stage, pinned to its top-right corner (see framesPlace)
   $('big').insertAdjacentHTML('beforeend',`<div class="fpanel" id="f_editor" data-ui="frames" hidden>
     <div class="fph"><b id="f_title"></b><span class="spacer"></span><button class="ib x" id="f_close" title="close (Esc)" aria-label="close">×</button></div>
     <div class="row"><span class="n">shape</span><select data-fk="s">${F_SHAPES.map(s=>`<option>${s}</option>`).join('')}</select></div>
@@ -191,16 +191,9 @@ function framesSync(){
     const row=e.closest('.row,.chk');if(row)row.hidden=(f.fh&&['y','h','r','s'].includes(k))||(k==='h'&&!f.fh&&(f.s==='square'||f.s==='circle'))||(k==='z'&&f.m!=='magnify')||(k==='n'&&f.m!=='histogram');
     const val=e.nextElementSibling;if(val&&val.classList.contains('val'))val.textContent=(+e.value).toFixed(+e.step>=1?0:2);});
 }
-// Put the window panel beside the selected window, on whichever side has room, inside the stage.
-function framesPlace(){
-  const P=$('f_editor'),f=frList()[FSEL],v=$('view');
-  P.hidden=DRAW!=='frames'||!f||!FPANEL||!VIEW;if(P.hidden)return;
-  const g=frGeo(f),a=g.r*Math.PI/180,hx=(Math.abs(g.w*Math.cos(a))+Math.abs(g.h*Math.sin(a)))/2,hy=(Math.abs(g.w*Math.sin(a))+Math.abs(g.h*Math.cos(a)))/2;
-  const k=v.offsetWidth/VIEW.w,L=v.offsetLeft,T=v.offsetTop,B=$('big'),bw=B.clientWidth,bh=B.clientHeight,pw=P.offsetWidth,ph=P.offsetHeight,gap=18;
-  const x0=L+(g.cx-hx-VIEW.x)*k,x1=L+(g.cx+hx-VIEW.x)*k,y0=T+(g.cy-hy-VIEW.y)*k;
-  let x=x1+gap;if(x+pw>bw-8)x=x0-gap-pw;if(x<8)x=bw-pw-8;
-  P.style.left=Math.max(8,x)+'px';P.style.top=Math.max(8,Math.min(bh-ph-8,y0))+'px';
-}
+// The window panel stays pinned to the stage's top-right corner (CSS), so it never jumps as the drawing changes;
+// it only shows while frames is the mode, a window is selected and the panel hasn't been closed.
+function framesPlace(){$('f_editor').hidden=DRAW!=='frames'||!frList()[FSEL]||!FPANEL;}
 // The frames ladder only changes what the windows (or the outside) draw with another mode, at that mode's step.
 const frInner=()=>[$('f_outside').value,...frList().map(f=>f.m)].find(id=>MODES[id]);
 registerMode({id:'frames',label:'frames',

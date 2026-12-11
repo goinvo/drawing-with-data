@@ -34,11 +34,16 @@ coarsest version that still reads.
 - **Output:** stroke-free filled SVG paths that import cleanly into Figma and
   Illustrator. Settings are kept in the URL as a shareable recipe. The size test shows the
   drawing small and reversed.
-- **Working in the tool:** every mode has a row of presets under the mode switch; the chip
-  stays lit while the settings match and shows as edited once you change them (click it to go
-  back). ⌘Z / ⇧⌘Z undo and redo any change, presets included. Settings groups fold: the ones
-  that decide the look start open, fine-tuning starts folded (a dot marks a folded group with
-  edited settings), and anchor layers that are off take one line. The ladder is captioned with
+- **Working in the tool:** the side panel runs in order: ① source (a built-in shape, your own
+  image or 3D model, or the scanned-chart and 3D-knot samples; you can also drop a file on the
+  page), ② mode, ③ a preset, then the settings; ④ is the ladder under the drawing, where you pick
+  a step and export. Presets show as thumbnails drawn from your shape; the status line names the
+  one you're on and marks it edited once you change it. ⌘Z / ⇧⌘Z undo and redo any change,
+  presets included. Settings groups fold: the ones that decide the look start open, fine-tuning
+  starts folded (a count marks a folded group), and anchor layers that are off take one line.
+- **Shortcuts:** 1–6 switch mode, ← → step the ladder, E opens export, ⌘S downloads the SVG,
+  + − 0 zoom, \ hides the side panel, D switches to a compact layout without the guidance, and ?
+  lists them all. The side panel and layout choices are remembered in your browser. The ladder is captioned with
   what changes from step to step, and each panel names its value (cells across, blur, columns…).
 
 ### Embedding

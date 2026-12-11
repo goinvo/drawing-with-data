@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.6.1">
+<link rel="stylesheet" href="css/app.css?v=0.7.0">
 </head>
 <body>
 <aside>
@@ -14,19 +14,14 @@
         <circle cx="3" cy="3" r="1"/><circle cx="9" cy="3" r="2"/><circle cx="15" cy="3" r="1"/>
         <circle cx="3" cy="9" r="2"/><circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="2"/>
         <circle cx="3" cy="15" r="1"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="1"/></g></svg>
-      Drawing with Data <span class="tag">v0.6</span>
+      Drawing with Data <span class="tag">v0.7</span>
+      <span class="hlinks"><button class="lnk" id="densBtn" title="compact or guided layout (D)">compact</button><button class="lnk" id="keysBtn" title="keyboard shortcuts (?)">keys</button></span>
     </div>
     <div class="sub">Resample a shape into marks, lines and digits at six resolutions, then pick the coarsest one that still reads.</div>
   </header>
 
   <div class="grp step" data-nofold>
-    <div class="h"><span class="num">1</span>mode</div>
-    <div class="seg" id="draw"></div>
-    <div class="hint" id="drawHint"></div>
-  </div>
-
-  <div class="grp step">
-    <div class="h"><span class="num">2</span>source</div>
+    <div class="h"><span class="num">1</span>source</div>
     <select id="shape">
       <option value="heart" selected>heart</option>
       <option value="circle">circle</option>
@@ -54,9 +49,10 @@
     </div>
     <div class="row" id="textRow" hidden><input type="text" id="text" value="A" maxlength="12" spellcheck="false"></div>
     <div class="btns"><button class="act" id="pick">load image…</button><button class="act" id="pickModel">load 3d model…</button></div>
+    <div class="samples"><span>or try</span><button class="lnk" data-sample="chart">a scanned chart</button><button class="lnk" data-sample="knot">a 3d knot</button></div>
     <input type="file" id="file" accept="image/*" hidden>
     <input type="file" id="modelFile" accept=".stl,.glb,.obj" hidden>
-    <div class="hint" id="modelHint">3d: .stl · .glb · .obj</div>
+    <div class="hint" id="modelHint">images, or 3d as .stl · .glb · .obj · or drop a file on the drawing</div>
     <div data-src="model" style="display:flex;flex-direction:column;gap:7px">
       <div class="row"><span class="n">up axis</span><select id="mup"><option value="y" selected>y up</option><option value="z">z up</option><option value="x">x up</option></select></div>
       <div class="row"><span class="n">turn</span><input type="range" id="mry" min="-180" max="180" step="1" value="0"><span class="val"></span></div>
@@ -64,6 +60,12 @@
       <div class="row"><span class="n">roll</span><input type="range" id="mrz" min="-180" max="180" step="1" value="0"><span class="val"></span></div>
       <div class="row"><span class="n">light</span><input type="range" id="mlight" min="0" max="360" step="5" value="135"><span class="val"></span></div>
     </div>
+  </div>
+
+  <div class="grp step" data-nofold>
+    <div class="h"><span class="num">2</span>mode</div>
+    <div class="seg" id="draw"></div>
+    <div class="hint" id="drawHint"></div>
   </div>
 
   <div class="grp step" data-nofold id="presetGrp">
@@ -212,7 +214,7 @@
 
 <main>
   <section id="stage">
-    <div class="shead"><span id="slabel"></span><span class="spacer"></span>
+    <div class="shead"><button class="ib side" id="sideBtn" title="hide the side panel (\)" aria-label="hide the side panel"><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><rect x=".5" y=".5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor"/><path d="M5 .5v11" stroke="currentColor"/></svg></button><span id="slabel"></span><span class="spacer"></span>
       <button class="act tosettings" id="toSettings">settings ↓</button>
       <div class="zoom" title="scroll to zoom · drag to pan · double-click to fit">
         <button id="zout" aria-label="zoom out">−</button><button id="zpct" aria-label="fit to view">fit</button><button id="zin" aria-label="zoom in">+</button>
@@ -227,24 +229,40 @@
           <button role="menuitem" id="link">copy link <span>recipe</span></button>
         </div>
       </div></div>
-    <div id="big"><div class="sizes" id="sizes" title="at small sizes"></div><div id="view"></div></div>
+    <div id="big"><div class="sizes" id="sizes" title="at small sizes"></div><div id="view"></div>
+      <button class="dropnote" id="dropNote">drop an image or 3d model here</button>
+      <div class="dropzone" id="dropZone" hidden><span>drop to use it as the source</span></div></div>
   </section>
-  <div class="lcap"><span class="k">ladder</span><span class="lsub">pick the coarsest that still reads</span><span id="lcap"></span></div>
+  <div class="lcap"><span class="num">4</span><span class="k">ladder</span><span class="lsub">pick the coarsest step that still reads, then export</span><span id="lcap"></span></div>
   <div id="ladder"></div>
   <div class="recipe"><span class="k">recipe</span> <span id="recipe"></span></div>
 </main>
-<script src="js/core/registry.js?v=0.6.1"></script>
-<script src="js/core/sources.js?v=0.6.1"></script>
-<script src="js/core/glyphs.js?v=0.6.1"></script>
-<script src="js/core/field.js?v=0.6.1"></script>
-<script src="js/core/trace.js?v=0.6.1"></script>
-<script src="js/core/outline.js?v=0.6.1"></script>
-<script src="js/modes/tiles.js?v=0.6.1"></script>
-<script src="js/modes/lines.js?v=0.6.1"></script>
-<script src="js/modes/anchors.js?v=0.6.1"></script>
-<script src="js/modes/heat.js?v=0.6.1"></script>
-<script src="js/modes/slices.js?v=0.6.1"></script>
-<script src="js/modes/frames.js?v=0.6.1"></script>
-<script src="js/core/app.js?v=0.6.1"></script>
+<dialog id="keys" aria-label="keyboard shortcuts">
+  <div class="kh"><b>keyboard shortcuts</b><button class="lnk" id="keysClose">close</button></div>
+  <dl>
+    <dt>1 – 6</dt><dd>switch mode</dd>
+    <dt>← →</dt><dd>coarser / finer step on the ladder</dd>
+    <dt>E</dt><dd>export menu</dd>
+    <dt>⌘S</dt><dd>download .svg</dd>
+    <dt>⌘Z  ⇧⌘Z</dt><dd>undo / redo</dd>
+    <dt>+ − 0</dt><dd>zoom in / out / fit</dd>
+    <dt>\</dt><dd>hide or show the side panel</dd>
+    <dt>D</dt><dd>compact or guided layout</dd>
+    <dt>?</dt><dd>this list</dd>
+  </dl>
+</dialog>
+<script src="js/core/registry.js?v=0.7.0"></script>
+<script src="js/core/sources.js?v=0.7.0"></script>
+<script src="js/core/glyphs.js?v=0.7.0"></script>
+<script src="js/core/field.js?v=0.7.0"></script>
+<script src="js/core/trace.js?v=0.7.0"></script>
+<script src="js/core/outline.js?v=0.7.0"></script>
+<script src="js/modes/tiles.js?v=0.7.0"></script>
+<script src="js/modes/lines.js?v=0.7.0"></script>
+<script src="js/modes/anchors.js?v=0.7.0"></script>
+<script src="js/modes/heat.js?v=0.7.0"></script>
+<script src="js/modes/slices.js?v=0.7.0"></script>
+<script src="js/modes/frames.js?v=0.7.0"></script>
+<script src="js/core/app.js?v=0.7.0"></script>
 </body>
 </html>

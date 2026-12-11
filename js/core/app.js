@@ -156,6 +156,7 @@ function syncUI(){
     const v=e.nextElementSibling; if(v) v.textContent=+e.step>=1?e.value:(+e.value).toFixed(2);});
   {const md=MODES[DRAW];if(md&&md.sync)md.sync();}
   $('drawHint').textContent=MODE_DESC[DRAW]||'';
+  $('dropNote').hidden=OWN||/^(image|model)$/.test($('shape').value);
   syncPresets();syncFolds();
 }
 function drawRamp(o){
@@ -267,9 +268,28 @@ document.addEventListener('keydown',e=>{ // ⌘Z / ⇧⌘Z / ⌘Y, except where 
   e.preventDefault();if(k==='y'||e.shiftKey)redo();else undo();});
 $('undo').onclick=undo;$('redo').onclick=redo;
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))return;
-  if(e.key==='+'||e.key==='=')zoomCentre(1.5);else if(e.key==='-')zoomCentre(1/1.5);else if(e.key==='0'){Z=1;PX=PY=0;fit();}
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();$('dl').click();return;} // ⌘S: download the svg
+  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)||$('keys').open&&e.key!=='?')return;
+  const k=e.key;
+  if(k==='+'||k==='=')zoomCentre(1.5);else if(k==='-')zoomCentre(1/1.5);else if(k==='0'){Z=1;PX=PY=0;fit();}
+  else if(/^[1-9]$/.test(k)&&MODE_ORDER[+k-1]){document.querySelector(`#draw [data-v="${MODE_ORDER[+k-1]}"]`).click();}
+  else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();sel=Math.max(0,Math.min(panels.length-1,sel+(k==='ArrowRight'?1:-1)));render();}
+  else if(k==='e'||k==='E'){$('exp').click();}
+  else if(k==='\\'){setSide(!document.body.classList.contains('noside'));}
+  else if(k==='d'||k==='D'){setDensity(!document.body.classList.contains('compact'));}
+  else if(k==='?'){$('keys').open?$('keys').close():$('keys').showModal();}
 });
+/* side panel and density: per-viewer conveniences, remembered in this browser */
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+function setSide(hide){document.body.classList.toggle('noside',hide);pref('dwd-side',hide?'hidden':'shown');
+  $('sideBtn').title=(hide?'show':'hide')+' the side panel (\\)';$('sideBtn').setAttribute('aria-label',$('sideBtn').title);}
+function setDensity(compact){document.body.classList.toggle('compact',compact);pref('dwd-density',compact?'compact':'guided');
+  $('densBtn').textContent=compact?'guided':'compact';}
+$('sideBtn').onclick=()=>setSide(!document.body.classList.contains('noside'));
+$('densBtn').onclick=()=>setDensity(!document.body.classList.contains('compact'));
+$('keysBtn').onclick=()=>$('keys').showModal();$('keysClose').onclick=()=>$('keys').close();
+$('keys').addEventListener('click',e=>{if(e.target===$('keys'))$('keys').close();}); // click outside the sheet
+setSide(pref('dwd-side')==='hidden');setDensity(pref('dwd-density')==='compact');
 
 /* a slider's value can be clicked and typed: Enter or leaving the field sets it, Escape keeps the old one */
 document.addEventListener('click',e=>{const v=e.target.closest('aside .val,.fpanel .val'),r=v&&v.previousElementSibling;
@@ -331,8 +351,7 @@ document.querySelector('aside').addEventListener('input',e=>{
 });
 $('pick').onclick=()=>$('file').click();
 $('tr_find').onclick=()=>{TR.reset();if(IMG&&$('shape').value==='image')buildFromImage(IMG.img,IMG.size);render();};
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
-  loadImageURL(URL.createObjectURL(f),/svg/.test(f.type)?await f.text():null);};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';OWN=true;useImageFile(f);};
 function loadImageURL(url,svgText){
   const img=new Image();
   img.onload=()=>{IMG={img,size:svgText?svgSize(svgText):null};TR.reset();buildFromImage(IMG.img,IMG.size);
@@ -346,21 +365,62 @@ function svgSize(t){const vb=t.match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]
 window.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='dwd-source')return;
   if(d.kind==='image'&&typeof d.url==='string')loadImageURL(d.url,d.svg||null);});
 $('pickModel').onclick=()=>$('modelFile').click();
-$('modelFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+function useModel(tris,name){ // triangles as a flat xyz array; the first model also sets up a wrapped-contour look
+  const first=!MODEL;loadModel(tris,name);
+  $('shape').querySelector('[value=model]').disabled=false;$('shape').value='model';
+  if(first){DRAW='lines';STARTED.lines=true;$('tone').value='sh3';$('pattern').value='contours';$('lwrap').checked=true;$('lmod').value=0;$('loutline').checked=true;$('mry').value=30;$('mrx').value=20;}
+  buildFromModel();OWN=true;
+  $('modelHint').textContent=`${name} · ${MODEL.n.toLocaleString()} triangles`;
+  Z=1;PX=PY=0;FADE=true;render();}
+async function useModelFile(f){
   const hint=$('modelHint');hint.textContent=`reading ${f.name}…`;
   await new Promise(r=>setTimeout(r,20));
   try{
     const ext=f.name.split('.').pop().toLowerCase(),buf=await f.arrayBuffer();
     const tris=ext==='stl'?parseSTL(buf):ext==='glb'?parseGLB(buf):ext==='obj'?parseOBJ(new TextDecoder().decode(buf)):null;
     if(!tris) throw Error('unsupported format — use .stl, .glb or .obj');
-    const first=!MODEL;loadModel(tris,f.name);
-    $('shape').querySelector('[value=model]').disabled=false;$('shape').value='model';
-    if(first){DRAW='lines';$('tone').value='sh3';$('pattern').value='contours';$('lwrap').checked=true;$('lmod').value=0;$('loutline').checked=true;$('mry').value=30;$('mrx').value=20;}
-    buildFromModel();
-    hint.textContent=`${f.name} · ${MODEL.n.toLocaleString()} triangles`;
-    Z=1;PX=PY=0;render();
+    useModel(tris,f.name);
   }catch(err){hint.textContent='couldn’t load: '+err.message;console.warn(err);}
-};
+}
+$('modelFile').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';useModelFile(f);};
+async function useImageFile(f){loadImageURL(URL.createObjectURL(f),/svg/.test(f.type)?await f.text():null);}
+
+/* ---------- samples: a scanned-chart-style image (traced by colour) and a 3d knot ---------- */
+function sampleChart(){ // a small coloured bar chart with a trend line, drawn on a canvas like a scan would arrive
+  const W=900,H=600,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fbfaf6';g.fillRect(0,0,W,H);g.strokeStyle='#c9c6bd';g.lineWidth=2;
+  for(let y=120;y<=520;y+=80){g.beginPath();g.moveTo(80,y);g.lineTo(840,y);g.stroke();}
+  const v=[.35,.55,.48,.72,.9,.66,.8,.58],bw=62;
+  v.forEach((h,i)=>{g.fillStyle=i%3===2?'#f2a93b':'#2f6fd6';g.fillRect(110+i*90,520-h*380,bw,h*380);});
+  g.strokeStyle='#d8432f';g.lineWidth=14;g.lineJoin='round';g.beginPath();
+  v.forEach((h,i)=>{const x=141+i*90,y=470-h*300;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
+  return c.toDataURL('image/png');}
+function sampleKnot(){ // a trefoil knot as a tube: a shape no outline can describe, so the 3d tones show
+  const N=220,M=18,r=.42,C=u=>[(2+Math.cos(3*u))*Math.cos(2*u),(2+Math.cos(3*u))*Math.sin(2*u),Math.sin(3*u)*1.2];
+  const ring=[];
+  for(let i=0;i<N;i++){const u=i/N*2*Math.PI,p=C(u),q=C(u+1e-3),t=q.map((v,k)=>v-p[k]),tl=Math.hypot(...t),T=t.map(v=>v/tl);
+    let up=[0,0,1];const d=T[2];let n=[up[0]-d*T[0],up[1]-d*T[1],up[2]-d*T[2]];const nl=Math.hypot(...n)||1;n=n.map(v=>v/nl);
+    const b=[T[1]*n[2]-T[2]*n[1],T[2]*n[0]-T[0]*n[2],T[0]*n[1]-T[1]*n[0]];
+    ring.push([...Array(M)].map((_,j)=>{const a=j/M*2*Math.PI,ca=Math.cos(a)*r,sa=Math.sin(a)*r;return [p[0]+n[0]*ca+b[0]*sa,p[1]+n[1]*ca+b[1]*sa,p[2]+n[2]*ca+b[2]*sa];}));}
+  const out=[];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=ring[i][j],b=ring[(i+1)%N][j],c=ring[(i+1)%N][(j+1)%M],d=ring[i][(j+1)%M];out.push(...a,...b,...c,...a,...c,...d);}
+  return new Float32Array(out);}
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.sample==='knot'){useModel(sampleKnot(),'sample knot');$('mup').value='z';buildFromModel();render();return;}
+  $('tr_on').checked=true;loadImageURL(sampleChart(),null);OWN=true;});
+
+/* ---------- drop a file anywhere on the page: images and 3d models become the source ---------- */
+let OWN=false; // the source is the user's own (or a sample they picked), so the "drop here" note can go
+{let depth=0;const zone=$('dropZone'),isFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+  document.addEventListener('dragenter',e=>{if(!isFile(e))return;depth++;zone.hidden=false;});
+  document.addEventListener('dragleave',e=>{if(!isFile(e))return;if(--depth<=0){depth=0;zone.hidden=true;}});
+  document.addEventListener('dragover',e=>{if(isFile(e))e.preventDefault();});
+  document.addEventListener('drop',e=>{if(!isFile(e))return;e.preventDefault();depth=0;zone.hidden=true;
+    const f=e.dataTransfer.files[0];if(!f)return;
+    if(/\.(stl|glb|obj)$/i.test(f.name))useModelFile(f);
+    else if(/^image\//.test(f.type)){OWN=true;useImageFile(f);}
+    else $('modelHint').textContent=`couldn’t use ${f.name}: drop an image or a .stl / .glb / .obj model`;});}
+$('dropNote').onclick=()=>$('file').click();
 $('csv').onclick=()=>$('csvFile').click();
 $('csvFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const vals=(await f.text()).split(/\r?\n/).map(l=>l.split(/[,;\t]/).map(s=>s.trim()).filter(s=>s!==''&&isFinite(+s)).at(-1)).filter(v=>v!=null);

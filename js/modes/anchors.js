@@ -1,9 +1,9 @@
 /* ---------- anchors mode: connect the dots ----------
-   The outline reduced to its anchor points, then drawn as points, links, bars, key nodes, beams,
+   The outline reduced to its anchor points, then drawn as points, links, bars, key nodes,
    fragments or stepped tiles. The drawing engine below is shared verbatim with the Anchor plot study. */
 const AP=(()=>{
   let base=null; // { sw, sh, loops } of the shape being drawn
-  const OFF = { pts:false, links:false, bars:false, fill:false, tiles:false, nodes:false, beams:false };
+  const OFF = { pts:false, links:false, bars:false, fill:false, tiles:false, nodes:false };
   const PALETTES = {
     'primary': ['#29abe2', '#f26522', '#ffd400', '#e6007e'],
     'red/yellow/blue': ['#e03c31', '#f5c518', '#1f5bff'],
@@ -14,8 +14,6 @@ const AP=(()=>{
   const PRESETS = {
     'Labelled points': { ...OFF, pts:true, links:true, eps:8, ptSize:2, ptMark:'dot', labels:'index', labelSize:2, linkMode:'outline', linkW:0.5, dotted:true },
     'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:2, edgeW:0.7, eps:6 },
-    'Spokes':          { ...OFF, pts:true, bars:true, eps:9, ptSize:1, labels:'index', labelSize:1.7, barMode:'spokes', hub:'region', barW:7, barVary:0.7, barKeep:0.6 },
-    'Beams':           { ...OFF, nodes:true, nodeN:3, nodeMethod:'spread', nodeSize:6, nodeMark:'square', nodeColor:'ink', palette:'red/yellow/blue', edges:false, edgeMode:'ring', beams:true, beamW:0.7, beamOp:0.9, multiply:true, eps:10 },
     'Node network':    { ...OFF, nodes:true, nodeN:6, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary', edges:true, edgeMode:'mst', extra:1, edgeW:1.8, eps:10 },
     'Facets':          { ...OFF, fill:true, eps:14, snap:8, fillShape:'poly', explode:0.05, accent:'#111111', fillOp:1 },
     'Fragments':       { ...OFF, fill:true, pts:true, eps:10, ptSize:0.9, fillShape:'poly', explode:0.12, rot:8, jitter:0.01, accent:'#1f5bff', fillOp:1 },
@@ -29,14 +27,13 @@ const AP=(()=>{
   const DEFAULTS = { eps:8, snap:0, jitter:0, explode:0, rot:0, seed:5,
     pts:true, ptSize:1.2, ptMark:'dot', labels:'none', labelSize:2,
     links:false, linkMode:'outline', linkW:0.4, dotted:false,
-    bars:false, barMode:'spokes', barW:8, barVary:0.5, barKeep:1,
-    hub:'region', skip:3,
+    bars:false, barMode:'outline', barW:8, barVary:0.5, barKeep:1,
+    skip:3,
     fill:false, fillShape:'poly', fillOp:1,
     tiles:false, tileCols:16, tileMode:'edge', tileGap:0.06,
     curve:'straight', bend:0.35,
     nodes:false, nodeN:6, nodeMethod:'spread', nodeSize:4, nodeMark:'dot', nodeColor:'palette', palette:'primary',
     edges:true, edgeMode:'mst', extra:1, edgeW:1.5, gradient:false,
-    beams:false, beamW:0.6, beamOp:0.85, multiply:true,
     ink:'#111111', accent:'#1f5bff', bg:'#ffffff' };
   function rdp(pts, eps) {
     if (pts.length < 3) return pts;
@@ -87,14 +84,9 @@ const AP=(()=>{
   // edges for links/bars
   function edges(regions, mode, st) {
     const out = [];
-    const all = regions.flat();
-    let hubG = null;
-    if (st.hub === 'apex') hubG = all.reduce((a,p) => p[1] > a[1] ? p : a, all[0]);
-    if (st.hub === 'centre') hubG = centroid(all);
     for (const pts of regions) {
       const n = pts.length;
       if (mode === 'outline') for (let i=0;i<n;i++) out.push([pts[i], pts[(i+1)%n]]);
-      else if (mode === 'spokes') { const h = hubG || centroid(pts); for (const p of pts) out.push([h, p]); }
       else { const k = Math.min(st.skip, Math.max(1, Math.floor(n/2))); for (let i=0;i<n;i++) out.push([pts[i], pts[(i+k)%n]]); }
     }
     return out;
@@ -151,8 +143,6 @@ const AP=(()=>{
       const left = ns.slice(1), path = [ns[0]];
       while (left.length) { const cur = path[path.length-1]; let bi = 0; left.forEach((q, i) => { if (d(cur,q) < d(cur,left[bi])) bi = i; }); path.push(left.splice(bi, 1)[0]); }
       for (let i=0;i<path.length-1;i++) E.push([path[i], path[i+1]]);
-    } else if (st.edgeMode === 'hub') {
-      for (let i=1;i<n;i++) E.push([ns[0], ns[i]]);
     } else {
       const inT = [ns[0]], out = ns.slice(1);
       while (out.length) { let best = null, bl = Infinity, bi = 0;
@@ -252,22 +242,11 @@ const AP=(()=>{
         }
       }
     }
-    if (st.nodes || st.beams) {
+    if (st.nodes) {
       const ns = keyNodes(regions, st), E = nodeEdges(ns, st), pal = PALETTES[st.palette];
       const colOf = q => opts.mono ? ink : pal[q.c % pal.length];
       const nodeCol = q => st.nodeColor === 'ink' || opts.mono ? ink : colOf(q);
       const id = 'g' + (uid++);
-      if (st.beams) {
-        // each beam: a wedge that starts at a node and fans out toward a connected node
-        const bE = E.length ? E : nodeEdges(ns, { ...st, edgeMode:'ring' });
-        let g = '';
-        bE.forEach(([a,b], k) => {
-          const [s, t] = k % 2 ? [b, a] : [a, b];
-          const dx = t.x-s.x, dy = t.y-s.y, L = Math.hypot(dx,dy) || 1, w = L * st.beamW / 2, nx = -dy/L*w, ny = dx/L*w;
-          g += `<path d="M${f1(s.x)} ${f1(s.y)}L${f1(t.x+nx)} ${f1(t.y+ny)}L${f1(t.x-nx)} ${f1(t.y-ny)}Z" fill="${colOf(s)}"${opts.mono ? '' : ` fill-opacity="${st.beamOp}"`}/>`;
-        });
-        out += `<g${st.multiply && !opts.mono ? ' style="isolation:isolate"' : ''}>${g.replace(/<path /g, st.multiply && !opts.mono ? '<path style="mix-blend-mode:multiply" ' : '<path ')}</g>`;
-      }
       if (st.nodes && st.edges) {
         let defs = '';
         E.forEach(([a,b], k) => {
@@ -300,18 +279,17 @@ const A_SCHEMA=[
     ['explode','range','explode',0,.4,.01],['rot','range','rotate ±',0,30,1]],presets:true},
   {title:'points',layer:'pts',rows:[['ptSize','range','size',.3,5,.1],['ptMark','select','mark',['dot','ring','square','cross']],
     ['labels','select','labels',[['none','none'],['index','index'],['coord','coordinates'],['both','index + coords']]],['labelSize','range','label size',1,5,.1]]},
-  {title:'thin links',layer:'links',rows:[['linkMode','select','connect',[['outline','outline order'],['spokes','spokes to hub'],['chords','chords (skip n)']]],
+  {title:'thin links',layer:'links',rows:[['linkMode','select','connect',[['outline','outline order'],['chords','chords (skip n)']]],
     ['linkW','range','weight',.1,2,.05],['dotted','check','dotted']]},
   {title:'key nodes',layer:'nodes',rows:[['nodeN','range','nodes',2,24,1],['nodeMethod','select','pick by',[['spread','spread (farthest)'],['corners','sharpest corners'],['centres','region centres + apex']]],
     ['nodeSize','range','node size',0,10,.25],['nodeMark','select','node mark',['dot','square','ring']],['nodeColor','select','colour',['ink','palette']],
     ['palette','select','palette',Object.keys(AP.PALETTES)],['edges','check','draw connections'],
-    ['edgeMode','select','connect',[['mst','shortest tree'],['region','per region outline'],['ring','ring around centre'],['path','nearest-neighbour path'],['hub','spokes to hub']]],
+    ['edgeMode','select','connect',[['mst','shortest tree'],['region','per region outline'],['ring','ring around centre'],['path','nearest-neighbour path']]],
     ['extra','range','extra links',0,6,1],['edgeW','range','line width',.2,8,.1],['gradient','check','gradient lines (node colours)']]},
-  {title:'beams',layer:'beams',rows:[['beamW','range','spread',.1,1.5,.05],['beamOp','range','opacity',.2,1,.05],['multiply','check','multiply where beams overlap']]},
-  {title:'bars',layer:'bars',rows:[['barMode','select','connect',[['outline','outline order'],['spokes','spokes to hub'],['chords','chords (skip n)']]],
+  {title:'bars',layer:'bars',rows:[['barMode','select','connect',[['outline','outline order'],['chords','chords (skip n)']]],
     ['barW','range','width',1,30,.5],['barVary','range','width vary',0,1,.05],['barKeep','range','keep',.1,1,.05]]},
   {title:'connections',more:true,rows:[['curve','select','line shape',[['straight','straight'],['arc','arc'],['s','S-curve'],['wire','wire (flow diagram)']]],
-    ['bend','range','bend',0,1.2,.05],['hub','select','hub',[['region',"each region's centre"],['apex','shape apex'],['centre','shape centre']]],['skip','range','chord skip',2,7,1]]},
+    ['bend','range','bend',0,1.2,.05],['skip','range','chord skip',2,7,1]]},
   {title:'fragments',layer:'fill',rows:[['fillShape','select','shape',[['poly','anchor polygon'],['hull','convex hull']]],['fillOp','range','opacity',.1,1,.05],
     ['useAccent','check','own fill colour (otherwise ink)'],['accent','color','fill']]},
   {title:'stepped tiles',layer:'tiles',rows:[['tileCols','range','columns',4,40,1],['tileMode','select','tiles on',[['edge','outline path'],['fill','filled area'],['anchors','anchor cells only']]],
@@ -345,7 +323,7 @@ const A_EPS=[.4,.6,1,1.5,2.2,3.2],A_NODES=[2.4,1.6,1,.7,.5,.35];
 function anchorPanel(k,o,s=anchorOpts(o)){
   s={...s,eps:Math.max(.5,s.eps*A_EPS[k]),nodeN:Math.max(2,Math.round(s.nodeN*A_NODES[k]))};
   const r=AP.draw(maskLoops(1),MW,MH,s,o.fg,o.bg,s.useAccent?s.accent:o.fg);
-  const D=Math.max(MW,MH),m=D*((s.labels!=='none'&&s.pts)||s.curve!=='straight'||s.beams||s.explode>0?.2:.06);
+  const D=Math.max(MW,MH),m=D*((s.labels!=='none'&&s.pts)||s.curve!=='straight'||s.explode>0?.2:.06);
   return {count:r.n,unit:'points',vb:`${f1(-m)} ${f1(-m)} ${f1(MW+2*m)} ${f1(MH+2*m)}`,
     body:(o.invert?`<rect x="${f1(-m)}" y="${f1(-m)}" width="${f1(MW+2*m)}" height="${f1(MH+2*m)}" fill="${o.bg}"/>`:'')+r.out};
 }

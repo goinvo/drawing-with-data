@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.5.2">
+<link rel="stylesheet" href="css/app.css?v=0.5.3">
 </head>
 <body>
 <aside>
@@ -20,15 +20,9 @@
   </header>
 
   <div class="grp" data-nofold>
-    <div class="h">draw<button class="lnk" id="foldAll" title="open or close every settings group">open all</button></div>
+    <div class="h">draw</div>
     <div class="seg" id="draw"></div>
     <div class="hint" id="drawHint"></div>
-  </div>
-
-  <div class="grp" data-nofold id="presetGrp">
-    <div class="h">presets<span class="pstate" id="pstate"></span></div>
-    <div class="ptiles" id="presets"></div>
-    <button class="lnk more" id="pmore" hidden></button>
   </div>
 
   <div class="grp">
@@ -71,6 +65,15 @@
       <div class="row"><span class="n">light</span><input type="range" id="mlight" min="0" max="360" step="5" value="135"><span class="val"></span></div>
     </div>
   </div>
+
+  <div class="grp" data-nofold id="presetGrp">
+    <div class="h">presets<span class="pstate" id="pstate"></span>
+      <span class="hist"><button id="undo" title="undo (⌘Z)">↶ undo</button><button id="redo" title="redo (⇧⌘Z)">redo ↷</button></span></div>
+    <div class="ptiles" id="presets"></div>
+    <button class="lnk more" id="pmore" hidden></button>
+  </div>
+
+  <div class="sbar" id="settings"><span>settings</span><button class="lnk" id="foldAll" title="open or close every settings group">open all</button></div>
 
   <div class="grp" data-draw="tiles">
     <div class="h">grid</div>
@@ -210,7 +213,7 @@
 <main>
   <section id="stage">
     <div class="shead"><span id="slabel"></span><span class="spacer"></span>
-      <div class="zoom"><button id="undo" title="undo (⌘Z)" aria-label="undo">↶</button><button id="redo" title="redo (⇧⌘Z)" aria-label="redo">↷</button></div>
+      <button class="act tosettings" id="toSettings">settings ↓</button>
       <div class="zoom" title="scroll to zoom · drag to pan · double-click to fit">
         <button id="zout" aria-label="zoom out">−</button><button id="zpct" aria-label="fit to view">fit</button><button id="zin" aria-label="zoom in">+</button>
       </div>
@@ -230,19 +233,18 @@
   <div id="ladder"></div>
   <div class="recipe"><span class="k">recipe</span> <span id="recipe"></span></div>
 </main>
-<script src="js/core/registry.js?v=0.5.2"></script>
-<script src="js/core/sources.js?v=0.5.2"></script>
-<script src="js/core/glyphs.js?v=0.5.2"></script>
-<script src="js/core/field.js?v=0.5.2"></script>
-<script src="js/core/trace.js?v=0.5.2"></script>
-<script src="js/core/outline.js?v=0.5.2"></script>
-<script src="js/modes/tiles.js?v=0.5.2"></script>
-<script src="js/modes/lines.js?v=0.5.2"></script>
-<script src="js/modes/anchors.js?v=0.5.2"></script>
-<script src="js/modes/heat.js?v=0.5.2"></script>
-<script src="js/modes/figure.js?v=0.5.2"></script>
-<script src="js/modes/slices.js?v=0.5.2"></script>
-<script src="js/modes/frames.js?v=0.5.2"></script>
-<script src="js/core/app.js?v=0.5.2"></script>
+<script src="js/core/registry.js?v=0.5.3"></script>
+<script src="js/core/sources.js?v=0.5.3"></script>
+<script src="js/core/glyphs.js?v=0.5.3"></script>
+<script src="js/core/field.js?v=0.5.3"></script>
+<script src="js/core/trace.js?v=0.5.3"></script>
+<script src="js/core/outline.js?v=0.5.3"></script>
+<script src="js/modes/tiles.js?v=0.5.3"></script>
+<script src="js/modes/lines.js?v=0.5.3"></script>
+<script src="js/modes/anchors.js?v=0.5.3"></script>
+<script src="js/modes/heat.js?v=0.5.3"></script>
+<script src="js/modes/slices.js?v=0.5.3"></script>
+<script src="js/modes/frames.js?v=0.5.3"></script>
+<script src="js/core/app.js?v=0.5.3"></script>
 </body>
 </html>

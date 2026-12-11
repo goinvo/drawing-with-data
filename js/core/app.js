@@ -33,7 +33,7 @@ const modeState=d=>JSON.stringify([d==='tiles'?MODE:'',...ownControls(d).map(e=>
 
 /* ---------- presets: one bar of thumbnails under the mode switch, for every mode ---------- */
 // PSNAP[mode][i]: the mode's settings right after preset i was applied; the tile lights while they still match
-const PSNAP={},PLAST={},PEXP={},PMAX=6;let PBAR=null;
+const PSNAP={},PLAST={},PEXP={},PMAX=6;let PBAR=null,PNOW='';
 const paperOf=()=>$('invert').checked?$('ink').value:$('paper').value;
 function syncPresets(){
   const P=PRESETS[DRAW];$('presetGrp').hidden=!P;if(!P)return;
@@ -51,6 +51,7 @@ function syncPresets(){
   box.style.setProperty('--pbg',paperOf());
   $('pmore').hidden=n<=PMAX||on>=PMAX||mod>=PMAX;$('pmore').textContent=open?'fewer presets':`${n-PMAX} more preset${n-PMAX>1?'s':''}`;
   $('pstate').textContent=mod>=0?'edited':'';
+  PNOW=on>=0?P.list[on][0]:mod>=0?P.list[mod][0]+', edited':'custom';
 }
 $('pmore').onclick=()=>{PEXP[DRAW]=!PEXP[DRAW];syncPresets();};
 
@@ -64,7 +65,7 @@ function thumbKey(d){const s=readState();delete s.sel;delete s.draw;if(d==='tile
   return JSON.stringify(s)+`|${MW}x${MH}|${h}`;}
 function thumbOf(d,i){
   const P=PRESETS[d],m=MODES[d],saved=readState(),savedMode=MODE,savedSel=typeof FSEL==='number'?FSEL:0;let url=null;
-  try{P.apply(P.list[i][1]);(PSNAP[d]||(PSNAP[d]={}))[i]=modeState(d);
+  try{P.apply(P.list[i][1]);const st=(PSNAP[d]||(PSNAP[d]={}))[i]=modeState(d);if(PLAST[d]==null&&st===DEFSTATE[d])PLAST[d]=i;
     const o=opts();if(m.prepare)m.prepare(o);const L=m.levels(o),p=m.panel(L[Math.min(4,L.length-1)],o); // a coarse step: thumbnails are small
     url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p,'width="160" height="160"'));}
   catch(err){console.warn('preset thumbnail',d,i,err);}
@@ -83,7 +84,7 @@ function makeThumbs(){
     T.url[i]=thumbOf(d,i);paintThumb(d,i);
     if(++i<P.list.length)setTimeout(step,0);else syncPresets();};
   step();}
-function applyPreset(i){const P=PRESETS[DRAW];commitHistory();P.apply(P.list[i][1]);
+function applyPreset(i){const P=PRESETS[DRAW];commitHistory();FADE=true;P.apply(P.list[i][1]);
   (PSNAP[DRAW]||(PSNAP[DRAW]={}))[i]=modeState(DRAW);PLAST[DRAW]=i;HFORCE=true;render();}
 
 /* ---------- undo / redo: snapshots of the whole recipe; slider drags settle into one step ---------- */
@@ -117,19 +118,21 @@ function syncFolds(){
   for(const g of foldable()){const open=isOpen(g),h=g.querySelector('.h');g.classList.toggle('shut',!open);h.querySelector('.fold').setAttribute('aria-expanded',open);
     // a folded group that hides edited settings gets a dot, so changes are never out of sight and mind
     const chg=!open&&[...g.querySelectorAll('input[id],select[id],textarea[id]')].some(e=>e.type!=='file'&&DEFAULTS[e.id]!=null&&(e.type==='checkbox'?(e.checked?'1':'0'):e.value)!==DEFAULTS[e.id]);
-    g.classList.toggle('chg',chg);h.title=chg?'some settings in here differ from the defaults':'';}
+    g.classList.toggle('chg',chg);h.title=chg?'some settings in here differ from the defaults':'';
+    const n=open?0:[...g.querySelectorAll('input,select,textarea')].filter(e=>!/^(file|hidden)$/.test(e.type)&&!e.closest('.h')&&!e.closest('[hidden]')).length;
+    h.querySelector('.fc').textContent=n?String(n):'';}
   const vis=foldable().filter(g=>!g.hidden);$('foldAll').textContent=vis.some(g=>g.classList.contains('shut'))?'open all':'close all';
 }
 document.querySelectorAll('aside .grp:not([data-nofold])').forEach(g=>{
   const h=g.querySelector('.h');g.dataset.key=(g.dataset.draw||'all')+':'+h.textContent.trim();
-  h.classList.add('fh');h.insertAdjacentHTML('beforeend','<button class="fold" aria-label="show or hide these settings"></button>');
+  h.classList.add('fh');h.insertAdjacentHTML('beforeend','<button class="fold" aria-label="show or hide these settings"><span class="fc"></span></button>');
   h.addEventListener('click',e=>{if(e.target.closest('label,input,select'))return;setFold(g,!isOpen(g));});
 });
 $('foldAll').onclick=()=>{const vis=foldable().filter(g=>!g.hidden),open=vis.some(g=>g.classList.contains('shut'));
   for(const g of vis)FOLD[g.dataset.key]=open;try{localStorage.setItem('dwd-fold',JSON.stringify(FOLD));}catch(e){}syncFolds();};
 const MODE_DESC={tiles:'a grid of symbols: each cell’s tone picks its mark',lines:'lines and contours that follow the tone',
   anchors:'the outline reduced to anchor points, links and nodes',heat:'regions blurred into heat, bands or isolines',
-  figure:'the shape cut out of a container: circle, square, tiles…',slices:'the shape sliced into a stack of dot grids, seen in 3d',
+  slices:'the shape sliced into a stack of dot grids, seen in 3d',
   frames:'windows over the shape, each drawn its own way: a layout of the other modes'};
 
 function syncUI(){
@@ -173,7 +176,7 @@ function writeHash(){const d=diffState();
   history.replaceState(null,'',q?'#'+q:location.pathname+location.search);}
 
 /* ---------- render ---------- */
-let queued=false;
+let queued=false,FADE=false; // FADE: cross-fade the stage on the next draw (mode or preset change)
 function render(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw();});}
 function draw(){
   if(MODEL_DIRTY&&$('shape').value==='model') buildFromModel();
@@ -216,7 +219,8 @@ function draw(){
     const o2={...o,invert:!o.invert};o2.fg=o2.invert?o2.paper:o2.ink;o2.bg=o2.invert?o2.ink:o2.paper;
     const r=mode.panel(LEVELS[sel],o2);
     $('sizes').insertAdjacentHTML('beforeend',`<span class="rev" title="reversed" style="background:${o2.bg}">${svgOf(r,'height="32"')}</span>`);}
-  $('slabel').textContent=`[${sel}]  ${p.count} ${p.unit}${lv(sel)?'  ·  '+lv(sel):''}  ·  ${MW}×${MH}`;
+  $('slabel').textContent=`${mode.label}  ·  ${PRESETS[DRAW]?PNOW:'custom'}  ·  ${MW}×${MH}`;
+  if(FADE){FADE=false;const v=$('view');v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade');}
   $('recipe').textContent=recipeText();
   fit(); writeHash(); noteHistory(); scheduleThumbs();
 }
@@ -265,6 +269,17 @@ document.addEventListener('keydown',e=>{
   if(e.key==='+'||e.key==='=')zoomCentre(1.5);else if(e.key==='-')zoomCentre(1/1.5);else if(e.key==='0'){Z=1;PX=PY=0;fit();}
 });
 
+/* a slider's value can be clicked and typed: Enter or leaving the field sets it, Escape keeps the old one */
+document.addEventListener('click',e=>{const v=e.target.closest('aside .val,.fpanel .val'),r=v&&v.previousElementSibling;
+  if(!r||r.type!=='range')return;
+  const inp=document.createElement('input');inp.type='number';inp.className='vedit';inp.min=r.min;inp.max=r.max;inp.step=r.step;inp.value=r.value;
+  inp.setAttribute('aria-label','exact value');v.hidden=true;v.after(inp);inp.focus();inp.select();
+  const done=ok=>{if(!inp.isConnected)return;if(ok&&inp.value!==''&&isFinite(+inp.value)){r.value=inp.value;r.dispatchEvent(new Event('input',{bubbles:true}));}
+    inp.remove();v.hidden=false;};
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();done(true);}else if(ev.key==='Escape'){ev.stopPropagation();done(false);}});
+  inp.addEventListener('blur',()=>done(true));});
+$('toSettings').onclick=()=>document.querySelector('aside').scrollIntoView({behavior:'smooth',block:'start'});
+
 /* ---------- export ---------- */
 function exportSVG(){
   const p=panels[sel];
@@ -302,7 +317,7 @@ function enterMode(d){const m=MODES[d],P=PRESETS[d];
   const i=P.list.findIndex(([n])=>n===m.start);if(i<0)return false;
   STARTED[d]=true;commitHistory();DRAW=d;P.apply(P.list[i][1]);
   (PSNAP[d]||(PSNAP[d]={}))[i]=modeState(d);PLAST[d]=i;HFORCE=true;return true;}
-document.querySelectorAll('#draw button').forEach(b=>b.onclick=()=>{const d=b.dataset.v;if(!enterMode(d))DRAW=d;render();});
+document.querySelectorAll('#draw button').forEach(b=>b.onclick=()=>{const d=b.dataset.v;if(d===DRAW)return;FADE=true;if(!enterMode(d))DRAW=d;render();});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.v;render();});
 document.querySelector('aside').addEventListener('input',e=>{
   const id=e.target.id;
@@ -354,7 +369,7 @@ $('resample').onclick=()=>{$('data').value=randomWalk(Math.floor(Math.random()*9
 $('data').value=randomWalk(7);
 DEFAULTS=readState();
 // presets with no settings of their own are the defaults: snapshot them before any recipe from the URL is applied
-for(const id in PRESETS){const i=PRESETS[id].list.findIndex(([,p])=>!Object.keys(p).length);if(i>=0)PSNAP[id]={[i]:modeState(id)};}
+for(const id in PRESETS){const i=PRESETS[id].list.findIndex(([,p])=>!Object.keys(p).length);if(i>=0){PSNAP[id]={[i]:modeState(id)};PLAST[id]=i;}}
 for(const id of MODE_ORDER)DEFSTATE[id]=modeState(id);
 if(location.hash.length>1){applyState(Object.fromEntries(new URLSearchParams(location.hash.slice(1))));STARTED[DRAW]=true;}
 parseData();buildFromShape();draw();

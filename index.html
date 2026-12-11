@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.9.1">
+<link rel="stylesheet" href="css/app.css?v=0.9.2">
 </head>
 <body>
 <aside>
@@ -234,7 +234,7 @@
       <button class="dropnote" id="dropNote">drop an image or 3d model here</button>
       <div class="dropzone" id="dropZone" hidden><span>drop to use it as the source</span></div></div>
   </section>
-  <div class="lcap"><span class="num">4</span><span class="k">ladder</span><span class="lsub">pick the coarsest step that still reads, then export</span><span id="lcap"></span></div>
+  <div class="lcap"><span class="num">4</span><span class="k">ladder</span><span class="lsub">pick the coarsest step that still reads, then export</span><span id="lcap"></span><button class="lnk ltog" id="ladTog" title="hide the ladder (L)" aria-expanded="true" aria-controls="ladder">hide</button></div>
   <div id="ladder"></div>
 </main>
 <dialog id="recipeDlg" aria-label="recipe">
@@ -254,22 +254,23 @@
     <dt>⌘Z  ⇧⌘Z</dt><dd>undo / redo</dd>
     <dt>+ − 0</dt><dd>zoom in / out / fit</dd>
     <dt>\</dt><dd>hide or show the side panel</dd>
+    <dt>L</dt><dd>hide or show the ladder</dd>
     <dt>D</dt><dd>compact or guided layout</dd>
     <dt>?</dt><dd>this list</dd>
   </dl>
 </dialog>
-<script src="js/core/registry.js?v=0.9.1"></script>
-<script src="js/core/sources.js?v=0.9.1"></script>
-<script src="js/core/glyphs.js?v=0.9.1"></script>
-<script src="js/core/field.js?v=0.9.1"></script>
-<script src="js/core/trace.js?v=0.9.1"></script>
-<script src="js/core/outline.js?v=0.9.1"></script>
-<script src="js/modes/tiles.js?v=0.9.1"></script>
-<script src="js/modes/lines.js?v=0.9.1"></script>
-<script src="js/modes/anchors.js?v=0.9.1"></script>
-<script src="js/modes/heat.js?v=0.9.1"></script>
-<script src="js/modes/slices.js?v=0.9.1"></script>
-<script src="js/modes/frames.js?v=0.9.1"></script>
-<script src="js/core/app.js?v=0.9.1"></script>
+<script src="js/core/registry.js?v=0.9.2"></script>
+<script src="js/core/sources.js?v=0.9.2"></script>
+<script src="js/core/glyphs.js?v=0.9.2"></script>
+<script src="js/core/field.js?v=0.9.2"></script>
+<script src="js/core/trace.js?v=0.9.2"></script>
+<script src="js/core/outline.js?v=0.9.2"></script>
+<script src="js/modes/tiles.js?v=0.9.2"></script>
+<script src="js/modes/lines.js?v=0.9.2"></script>
+<script src="js/modes/anchors.js?v=0.9.2"></script>
+<script src="js/modes/heat.js?v=0.9.2"></script>
+<script src="js/modes/slices.js?v=0.9.2"></script>
+<script src="js/modes/frames.js?v=0.9.2"></script>
+<script src="js/core/app.js?v=0.9.2"></script>
 </body>
 </html>

@@ -321,3 +321,9 @@ body.compact .lcap{padding:8px 16px 0}body.compact #ladder{padding:8px 16px 12px
 #recipeDlg .rbar .hint{margin:0 0 0 4px}
 #recipeApply span{opacity:.6;margin-left:6px;font-size:10px}
 .sizes::before{content:'size test';position:absolute;left:1px;bottom:100%;margin-bottom:4px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+/* the ladder can be put away: its heading stays as the way back */
+.lcap .ltog{margin-left:auto;font-size:11px;color:var(--mut);flex:0 0 auto}
+.lcap .ltog:hover{color:var(--ink)}
+body.noladder #ladder{display:none}
+body.noladder .lcap{padding-bottom:12px}
+body.noladder .lcap .lsub,body.noladder #lcap{display:none}

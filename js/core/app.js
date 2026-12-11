@@ -311,6 +311,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='e'||k==='E'){$('exp').click();}
   else if(k==='r'||k==='R'){e.preventDefault();openRecipe();}
   else if(k==='\\'){setSide(!document.body.classList.contains('noside'));}
+  else if(k==='l'||k==='L'){setLadder(!document.body.classList.contains('noladder'));}
   else if(k==='d'||k==='D'){setDensity(!document.body.classList.contains('compact'));}
   else if(k==='?'){$('keys').open?$('keys').close():$('keys').showModal();}
 });
@@ -321,10 +322,14 @@ function setSide(hide){document.body.classList.toggle('noside',hide);pref('dwd-s
 function setDensity(compact){document.body.classList.toggle('compact',compact);pref('dwd-density',compact?'compact':'guided');
   $('densBtn').textContent=compact?'guided':'compact';}
 $('sideBtn').onclick=()=>setSide(!document.body.classList.contains('noside'));
+function setLadder(hide){document.body.classList.toggle('noladder',hide);pref('dwd-ladder',hide?'hidden':'shown');
+  const t=$('ladTog');t.textContent=hide?'show':'hide';t.title=(hide?'show':'hide')+' the ladder (L)';t.setAttribute('aria-expanded',!hide);
+  if(VIEW)fit();} // the drawing takes the room the ladder gave up
+$('ladTog').onclick=()=>setLadder(!document.body.classList.contains('noladder'));
 $('densBtn').onclick=()=>setDensity(!document.body.classList.contains('compact'));
 $('keysBtn').onclick=()=>$('keys').showModal();$('keysClose').onclick=()=>$('keys').close();
 $('keys').addEventListener('click',e=>{if(e.target===$('keys'))$('keys').close();}); // click outside the sheet
-setSide(pref('dwd-side')==='hidden');setDensity(pref('dwd-density')==='compact');
+setSide(pref('dwd-side')==='hidden');setLadder(pref('dwd-ladder')==='hidden');setDensity(pref('dwd-density')==='compact');
 
 /* a slider's value can be clicked and typed: Enter or leaving the field sets it, Escape keeps the old one */
 document.addEventListener('click',e=>{const v=e.target.closest('aside .val,.fpanel .val'),r=v&&v.previousElementSibling;

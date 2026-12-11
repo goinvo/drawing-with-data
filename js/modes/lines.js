@@ -189,11 +189,8 @@ registerMode({id:'lines',label:'lines',start:'contours',
 
 registerPresets('lines',[
   ['contours',{tone:'dist',lweight:.4}], // distance field: isolines spread across the shape, not piled at the rim
-  ['fine topo',{ldens:1.6,lweight:.3,lmod:.3}],
   ['rings',{pattern:'rings'}],
   ['spiral',{pattern:'spiral'}],
   ['engraving',{pattern:'lines',langle:45,lmod:1}],
-  ['halftone',{pattern:'bars'}],
   ['signal',{pattern:'signal'}],
-  ['echo',{pattern:'echo',loutline:true}],
 ],p=>{resetOwn('lines');for(const [k,v] of Object.entries(p))setControl(k,v);});

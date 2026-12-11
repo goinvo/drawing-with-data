@@ -237,7 +237,8 @@ const HUI=schemaControls({prefix:'h_',draw:'heat',defs:H_DEF,schema:[
     ['ox','range','offset x',0,1,.05],['oy','range','offset y',0,1,.05],['mark','select','mark',['dot','ring','cross']],
     ['dotScale','check','dot size reads the heat'],['dotsInside','check','only dots inside the shape'],['peaks',"check","mark each region's peak"]]},
 ]});
-HUI.presets(Object.entries(HP.PRESETS).map(H_PRE),p=>HUI.set({...H_DEF,...p}));
+// 'Sketch' stays in HP.PRESETS only as the base the defaults are built from (H_DEF); it isn't offered as a preset
+HUI.presets(Object.entries(HP.PRESETS).filter(([n])=>n!=='Sketch').map(H_PRE),p=>HUI.set({...H_DEF,...p}));
 // The ladder steps the blur: sharp regions at the left, soft overlapping heat at the right.
 const H_BLUR=[.5,.7,1,1.4,2,2.8];
 function heatPanel(k,o){

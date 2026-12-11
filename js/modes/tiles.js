@@ -148,8 +148,6 @@ registerPresets('tiles',[
   ['rings',{}],
   ['binary',{symbols:'binary'}],
   ['digits',{symbols:'digits'}],
-  ['ascii',{symbols:'ascii'}],
   ['dots',{symbols:'dots'}],
-  ['crosses',{symbols:'ticks'}],
   ['pixels',{symbols:'geometric',round:0,gutter:0,useHatch:false}],
 ],p=>{resetOwn('tiles');for(const [k,v] of Object.entries(p))if(k==='grid')MODE=v;else setControl(k,v);});

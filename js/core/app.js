@@ -33,7 +33,7 @@ const modeState=d=>JSON.stringify([d==='tiles'?MODE:'',...ownControls(d).map(e=>
 
 /* ---------- presets: one bar of thumbnails under the mode switch, for every mode ---------- */
 // PSNAP[mode][i]: the mode's settings right after preset i was applied; the tile lights while they still match
-const PSNAP={},PLAST={},PEXP={},PMAX=6;let PBAR=null,PNOW='';
+const PSNAP={},PLAST={},PEXP={},PMAX=5;let PBAR=null,PNOW='';
 const paperOf=()=>$('invert').checked?$('ink').value:$('paper').value;
 function syncPresets(){
   const P=PRESETS[DRAW];$('presetGrp').hidden=!P;if(!P)return;

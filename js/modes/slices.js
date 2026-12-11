@@ -6,18 +6,10 @@ const SL=(()=>{
   let base=null, MESH=null; // base: { w, h, dist } of the source; MESH: { id, tris } of the loaded model
   const PRESETS = {
     'Inflated':        { model:'inflated', inflate:0.5, slices:6, cols:12, dot:0.92, exag:2.6, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.8 },
-    'Slices':          { hollow:false, slices:5, cols:10, dot:0.95, exag:2.6, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.8 },
-    'Solid slices':    { hollow:false, slices:5, cols:14, solid:true, exag:2.4, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.6 },
     'Negative slices': { carve:true, carveYaw:38, carvePitch:14, hollow:false, slices:5, cols:18, dot:0.9, negative:true, margin:3, exag:1.6, viewYaw:38, viewPitch:14, fade:0.6, alpha:0.85, frames:true, labels:'values', pad:0.4 },
     'X-ray (front)':   { hollow:false, slices:10, cols:14, dot:0.92, exag:2, viewYaw:0, viewPitch:0, fade:0, alpha:0.3, frames:false, labels:'none' },
     'Assembled depth':  { hollow:false, slices:5, cols:22, shape:'square', dot:0.86, assemble:true, assembleBy:'front', exag:2.2, viewYaw:38, viewPitch:14, carveYaw:38, carvePitch:14, fade:0.6, alpha:1, frames:true, labels:'index', pad:0.5 },
-    'Negative squares': { carve:true, carveYaw:40, carvePitch:16, hollow:false, slices:6, cols:20, dot:0.86, shape:'square', negative:true, margin:3, exag:1.4, viewYaw:40, viewPitch:16, fade:0.55, alpha:0.8, frames:false, labels:'none' },
-    'Solid negative':  { carve:true, carveYaw:40, carvePitch:16, hollow:false, slices:6, cols:20, solid:true, negative:true, margin:3, exag:1.4, viewYaw:40, viewPitch:16, fade:0.55, alpha:0.85, frames:false, labels:'none' },
-    'Negative X-ray':  { carve:false, hollow:false, slices:10, cols:16, dot:0.92, negative:true, margin:1, exag:2, viewYaw:0, viewPitch:0, fade:0, alpha:0.3, frames:false, labels:'none' },
     'Hollow':          { hollow:true, wall:0.1, slices:7, cols:16, dot:0.9, exag:2.2, viewYaw:38, viewPitch:14, fade:0.55, alpha:0.8, frames:true, labels:'index', pad:0.6 },
-    'Fine series':     { hollow:true, wall:0.09, slices:12, cols:22, dot:0.8, exag:1.8, viewYaw:40, viewPitch:16, fade:0.5, alpha:0.6, frames:true, labels:'mm', pad:0.4 },
-    'Tilted hollow':   { hollow:true, wall:0.11, mYaw:-20, mPitch:-62, mRoll:28, slices:8, cols:16, dot:0.9, exag:2.4, viewYaw:42, viewPitch:18, fade:0.55, alpha:0.8, frames:true, labels:'mm', pad:0.6 },
-    'Assembled hollow':   { model:'inflated', inflate:0.5, slices:4, cols:24, shape:'square', dot:0.86, assemble:true, assembleBy:'chamber', exag:2.2, viewYaw:38, viewPitch:14, carveYaw:38, carvePitch:14, fade:0.6, alpha:1, frames:true, labels:'index', pad:0.5 },
   };
   const DEFAULTS = { hollow:false, wall:0.1, inflate:0.5, mYaw:0, mPitch:0, mRoll:0,
     slices:5, cols:10, dot:0.95, sizeByDepth:false, shape:'circle', solid:false, negative:false, margin:1, carve:true, carveYaw:38, carvePitch:14, carveShape:'silhouette', carveFollow:false, assemble:false, assembleBy:'front', exag:2.6, viewYaw:38, viewPitch:14,

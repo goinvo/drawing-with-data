@@ -12,16 +12,9 @@ const AP=(()=>{
     'reds': ['#c8102e', '#ff5a5f', '#7a0015'],
   };
   const PRESETS = {
-    'Labelled points': { ...OFF, pts:true, links:true, eps:8, ptSize:2, ptMark:'dot', labels:'index', labelSize:2, linkMode:'outline', linkW:0.5, dotted:true },
     'Constellation':   { ...OFF, nodes:true, nodeN:18, nodeSize:2.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:2, edgeW:0.7, eps:6 },
     'Node network':    { ...OFF, nodes:true, nodeN:6, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'palette', palette:'primary', edges:true, edgeMode:'mst', extra:1, edgeW:1.8, eps:10 },
     'Facets':          { ...OFF, fill:true, eps:14, snap:8, fillShape:'poly', explode:0.05, accent:'#111111', fillOp:1 },
-    'Fragments':       { ...OFF, fill:true, pts:true, eps:10, ptSize:0.9, fillShape:'poly', explode:0.12, rot:8, jitter:0.01, accent:'#1f5bff', fillOp:1 },
-    'Stepped tiles':   { ...OFF, tiles:true, pts:true, eps:6, ptSize:0.8, labels:'none', tileCols:18, tileMode:'edge', tileGap:0.06 },
-    'Outline bars':    { ...OFF, bars:true, eps:12, barMode:'outline', barW:9, barVary:0.5, barKeep:1 },
-    'Gradient bars':   { ...OFF, nodes:true, nodeN:4, nodeMethod:'spread', nodeSize:5, nodeMark:'dot', nodeColor:'ink', palette:'cool gradient', edges:true, edgeMode:'path', edgeW:4, gradient:true, eps:10 },
-    'Flow wires':      { ...OFF, fill:true, fillOp:0.14, accent:'#8a7a5a', nodes:true, nodeN:10, nodeSize:1.8, nodeColor:'ink', edges:true, edgeMode:'mst', extra:3, edgeW:0.5, curve:'wire', bend:0.6, eps:10 },
-    'Curved ring':     { ...OFF, nodes:true, nodeN:9, nodeMethod:'corners', nodeSize:2.5, nodeColor:'ink', edges:true, edgeMode:'ring', edgeW:1, curve:'arc', bend:0.35, eps:8 },
     'Chords':          { ...OFF, links:true, pts:true, eps:5, linkMode:'chords', skip:3, linkW:0.5, ptSize:1, labels:'none' },
   };
   const DEFAULTS = { eps:8, snap:0, jitter:0, explode:0, rot:0, seed:5,

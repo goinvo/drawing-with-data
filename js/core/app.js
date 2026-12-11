@@ -224,13 +224,14 @@ function draw(){
     const el=$('slabel');el.innerHTML='<b class="sm"></b><span class="sp"></span><span class="sd"></span>';
     el.children[0].textContent=mode.label;el.children[1].textContent=PRESETS[DRAW]?PNOW:'custom';el.children[2].textContent=`${MW}×${MH}`;}
   if(FADE){FADE=false;const v=$('view');v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade');}
-  $('recipe').textContent=recipeText();
   fit(); writeHash(); noteHistory(); scheduleThumbs();
 }
 /* stage view: fitted by default; zoom (relative to fit) and pan are kept across redraws */
 let Z=1,PX=0,PY=0; // PX/PY = offset of the art centre from the stage centre, in screen px
-function fitScale(){ // breathing room: ~8% of the stage on each side, at least 32px
-  const b=$('big'),px=Math.max(32,b.clientWidth*.08),py=Math.max(32,b.clientHeight*.08);
+function fitScale(){ // breathing room: ~8% of the stage on each side, at least 32px; top and bottom
+  // also clear the toolbar floating over the stage and the size previews at its foot (the same on both, so the art sits centred)
+  const b=$('big'),sh=document.querySelector('.shead'),over=getComputedStyle(sh).position==='absolute'?sh.offsetHeight:0,
+    foot=$('sizes').offsetHeight+20,px=Math.max(32,b.clientWidth*.08),py=Math.max(32,b.clientHeight*.08,over+16,foot+16);
   return Math.max(.01,Math.min((b.clientWidth-2*px)/VIEW.w,(b.clientHeight-2*py)/VIEW.h));}
 function fit(){
   if(!VIEW) return;

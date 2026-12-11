@@ -39,21 +39,54 @@ function syncPresets(){
   const P=PRESETS[DRAW];$('presetGrp').hidden=!P;if(!P)return;
   const box=$('presets');
   if(PBAR!==DRAW){PBAR=DRAW;box.innerHTML='';
-    P.list.forEach(([name],i)=>{const b=document.createElement('button');b.className='pt';b.title=name;
-      b.innerHTML=`<span class="pa"></span><span class="pn"></span>`;b.querySelector('.pn').textContent=name;
-      b.onclick=()=>applyPreset(i);box.appendChild(b);paintThumb(DRAW,i);});}
+    P.list.forEach(([name,v],i)=>{const b=document.createElement('button');b.className='pt'+(isMine(v)?' mine':'');b.title=name;
+      b.innerHTML=`<span class="pa"></span><span class="pn"></span>`+(isMine(v)?'<span class="px" role="button" title="delete this preset" aria-label="delete this preset">×</span>':'');
+      b.querySelector('.pn').textContent=name;
+      b.onclick=e=>{if(e.target.closest('.px')){e.stopPropagation();deleteMine(DRAW,i);return;}applyPreset(i);};box.appendChild(b);paintThumb(DRAW,i);});
+    const add=document.createElement('button');add.className='pt padd';add.title='save the current settings as one of your presets (kept in this browser)';
+    add.innerHTML='<span class="pa">+</span><span class="pn">save this</span>';add.onclick=()=>startSave(add);box.appendChild(add);}
   const snaps=PSNAP[DRAW]||{},cur=modeState(DRAW),hit=Object.keys(snaps).find(i=>snaps[i]===cur),
     on=hit!=null?+hit:-1,mod=on<0&&PLAST[DRAW]!=null?PLAST[DRAW]:-1;
   // the first few show; the rest fold behind "more", unless the lit one is among them
-  const n=P.list.length,open=!!PEXP[DRAW]||on>=PMAX||mod>=PMAX;
-  box.querySelectorAll('.pt').forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('mod',i===mod);b.hidden=!open&&i>=PMAX;
+  const n=NBUILT[DRAW]??P.list.length,open=!!PEXP[DRAW]||(on>=PMAX&&on<n)||(mod>=PMAX&&mod<n);
+  box.querySelectorAll('.pt:not(.padd)').forEach((b,i)=>{b.classList.toggle('on',i===on);b.classList.toggle('mod',i===mod);b.hidden=!open&&i>=PMAX&&i<n;
     b.title=P.list[i][0]+(i===mod?' · edited since you picked it: click to go back to the preset':'');});
   box.style.setProperty('--pbg',paperOf());
-  $('pmore').hidden=n<=PMAX||on>=PMAX||mod>=PMAX;$('pmore').textContent=open?'fewer presets':`${n-PMAX} more preset${n-PMAX>1?'s':''}`;
+  $('pmore').hidden=n<=PMAX||(on>=PMAX&&on<n)||(mod>=PMAX&&mod<n);$('pmore').textContent=open?'fewer presets':`${n-PMAX} more preset${n-PMAX>1?'s':''}`;
   $('pstate').textContent=mod>=0?'edited':'';
   PNOW=on>=0?P.list[on][0]:mod>=0?P.list[mod][0]+', edited':'custom';
+  const sp=document.querySelector('#slabel .sp');if(sp)sp.textContent=PNOW; // thumbnails can settle which preset this is after the draw
 }
 $('pmore').onclick=()=>{PEXP[DRAW]=!PEXP[DRAW];syncPresets();};
+
+/* ---------- my presets: the current look saved under a name, per mode, kept in this browser ----------
+   A saved preset holds every setting except the source (shape, image, model, tracing) and the data series, so it
+   carries over to any shape. Applying one resets everything else to the defaults first, like a built-in preset. */
+const NBUILT={},MINE_KEY='dwd-mine',isMine=v=>!!(v&&v.__mine);
+const keepOut=e=>e.id==='data'||!!e.closest('#srcGrp'); // never saved, never touched by a saved preset
+function mineStore(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(MINE_KEY)||'{}');localStorage.setItem(MINE_KEY,JSON.stringify(v));}catch(e){return {};}}
+function lookNow(){const s=readState(),o={};for(const e of controls())if(!keepOut(e)&&s[e.id]!==DEFAULTS[e.id])o[e.id]=s[e.id];
+  if(DRAW==='tiles'&&MODE!==DEFAULTS.grid)o.grid=MODE;return o;}
+function applyMine(v){for(const e of controls())if(!keepOut(e))setControl(e.id,v.s[e.id]??DEFAULTS[e.id]);MODE=v.s.grid||DEFAULTS.grid;}
+function loadMine(){const st=mineStore();
+  for(const d in PRESETS){const P=PRESETS[d];if(NBUILT[d]==null){NBUILT[d]=P.list.length;const base=P.apply;P.apply=v=>isMine(v)?applyMine(v):base(v);}
+    P.list.length=NBUILT[d];for(const [name,s] of st[d]||[])P.list.push([name,{__mine:true,s}]);}}
+function storeMine(d){const st=mineStore();st[d]=PRESETS[d].list.slice(NBUILT[d]).map(([n,v])=>[n,v.s]);mineStore(st);}
+function rebuildPresets(d,from){ // tiles from index `from` on changed: forget their snapshots and redraw the bar
+  const S=PSNAP[d]||{};for(const k in S)if(+k>=from)delete S[k];if(PLAST[d]!=null&&PLAST[d]>=from)PLAST[d]=null;
+  delete PTH[d];PBAR=null;syncPresets();scheduleThumbs();}
+function startSave(tile){
+  const n=PRESETS[DRAW].list.length-NBUILT[DRAW]+1,inp=document.createElement('input');
+  inp.type='text';inp.value=`my ${MODES[DRAW].label} ${n}`;inp.maxLength=32;inp.className='pname';inp.setAttribute('aria-label','preset name');
+  const pn=tile.querySelector('.pn');pn.replaceWith(inp);inp.select();tile.classList.add('naming');
+  let done=false;const finish=ok=>{if(done)return;done=true;const name=inp.value.trim();
+    if(ok&&name){const P=PRESETS[DRAW],i=P.list.length;P.list.push([name,{__mine:true,s:lookNow()}]);storeMine(DRAW);
+      rebuildPresets(DRAW,i);(PSNAP[DRAW]||(PSNAP[DRAW]={}))[i]=modeState(DRAW);PLAST[DRAW]=i;syncPresets();render();}
+    else{inp.replaceWith(pn);tile.classList.remove('naming');}};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false);};
+  inp.onblur=()=>finish(true);inp.onclick=e=>e.stopPropagation();}
+function deleteMine(d,i){const P=PRESETS[d],[name]=P.list[i];P.list.splice(i,1);storeMine(d);rebuildPresets(d,i);render();
+  const ps=$('pstate');ps.textContent=`deleted “${name}”`;clearTimeout(ps._ft);ps._ft=setTimeout(syncPresets,1600);}
 
 /* Preset thumbnails: each preset drawn at a coarse ladder step with the current source and shared settings
    (tone, colours, random). One preset per tick: apply it, draw one panel, put every control back, all in one
@@ -231,7 +264,7 @@ let Z=1,PX=0,PY=0; // PX/PY = offset of the art centre from the stage centre, in
 function fitScale(){ // breathing room: ~8% of the stage on each side, at least 32px; top and bottom
   // also clear the toolbar floating over the stage and the size previews at its foot (the same on both, so the art sits centred)
   const b=$('big'),sh=document.querySelector('.shead'),over=getComputedStyle(sh).position==='absolute'?sh.offsetHeight:0,
-    foot=$('sizes').offsetHeight+20,px=Math.max(32,b.clientWidth*.08),py=Math.max(32,b.clientHeight*.08,over+16,foot+16);
+    foot=$('sizes').offsetHeight+34,px=Math.max(32,b.clientWidth*.08),py=Math.max(32,b.clientHeight*.08,over+16,foot+16);
   return Math.max(.01,Math.min((b.clientWidth-2*px)/VIEW.w,(b.clientHeight-2*py)/VIEW.h));}
 function fit(){
   if(!VIEW) return;
@@ -270,12 +303,13 @@ document.addEventListener('keydown',e=>{ // ⌘Z / ⇧⌘Z / ⌘Y, except where 
 $('undo').onclick=undo;$('redo').onclick=redo;
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();$('dl').click();return;} // ⌘S: download the svg
-  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)||$('keys').open&&e.key!=='?')return;
+  if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)||$('keys').open&&e.key!=='?'||$('recipeDlg').open)return;
   const k=e.key;
   if(k==='+'||k==='=')zoomCentre(1.5);else if(k==='-')zoomCentre(1/1.5);else if(k==='0'){Z=1;PX=PY=0;fit();}
   else if(/^[1-9]$/.test(k)&&MODE_ORDER[+k-1]){document.querySelector(`#draw [data-v="${MODE_ORDER[+k-1]}"]`).click();}
   else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();sel=Math.max(0,Math.min(panels.length-1,sel+(k==='ArrowRight'?1:-1)));render();}
   else if(k==='e'||k==='E'){$('exp').click();}
+  else if(k==='r'||k==='R'){e.preventDefault();openRecipe();}
   else if(k==='\\'){setSide(!document.body.classList.contains('noside'));}
   else if(k==='d'||k==='D'){setDensity(!document.body.classList.contains('compact'));}
   else if(k==='?'){$('keys').open?$('keys').close():$('keys').showModal();}
@@ -321,6 +355,30 @@ $('dlpng').onclick=()=>{ // the export SVG drawn at twice its size on the paper 
   img.src=url;};
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(exportSVG());flash('exp','copied svg');};
 $('link').onclick=async()=>{await navigator.clipboard.writeText(location.href);flash('exp','copied link');};
+
+/* ---------- the recipe: every setting that differs from the defaults, one per line; edit it or paste one in ---------- */
+function recipeLines(){const d=diffState();delete d.sel;return Object.entries(d).map(([k,v])=>`${k}=${v}`).join('\n');}
+function parseRecipe(t){ // accepts lines, a link, a #hash or a&b=c; unknown keys are reported, not applied
+  t=t.trim();const h=t.indexOf('#');if(h>=0)t=t.slice(h+1);
+  const known=new Set([...controls().map(e=>e.id),'draw','grid','sel']),s={},bad=[];
+  for(const part of t.split(/[\n&]+|\s{2,}/)){const p=part.trim();if(!p)continue;const k=p.indexOf('=');
+    if(k<1){bad.push(p);continue;}let key=p.slice(0,k).trim(),val=p.slice(k+1).trim();
+    try{key=decodeURIComponent(key);val=decodeURIComponent(val.replace(/\+/g,' '));}catch(e){}
+    if(known.has(key))s[key]=val;else bad.push(key);}
+  return {s,bad};}
+function openRecipe(){$('recipeText').value=recipeLines();$('recipeMsg').textContent='';$('recipeDlg').showModal();$('recipeText').focus();}
+$('editRecipe').onclick=openRecipe;
+$('recipeClose').onclick=()=>$('recipeDlg').close();
+$('recipeCopy').onclick=async()=>{await navigator.clipboard.writeText($('recipeText').value);$('recipeMsg').textContent='copied';};
+$('recipeApply').onclick=()=>{const {s,bad}=parseRecipe($('recipeText').value);
+  commitHistory();const keepSrc=s.shape==null; // no shape in the recipe: keep the current source (an image or model can't travel in text)
+  const base={...DEFAULTS};if(keepSrc)for(const e of controls())if(e.closest('#srcGrp')){const v=readState()[e.id];base[e.id]=v;}
+  const src=keepSrc?$('shape').value:null;
+  applyState({...base,...s});if(src)$('shape').value=src;
+  FADE=true;HFORCE=true;buildFromShape();render();
+  if(bad.length){$('recipeMsg').textContent=`applied · ignored: ${bad.slice(0,6).join(', ')}${bad.length>6?' …':''}`;}else $('recipeDlg').close();};
+$('recipeText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('recipeApply').click();}});
+$('recipeDlg').addEventListener('click',e=>{if(e.target===$('recipeDlg'))$('recipeDlg').close();});
 { // the export menu: opens under its button, closes on a pick, a click elsewhere or Escape
   const btn=$('exp'),menu=$('expMenu'),show=on=>{menu.hidden=!on;btn.setAttribute('aria-expanded',on);if(on)menu.querySelector('button').focus();};
   btn.onclick=e=>{e.stopPropagation();show(menu.hidden);};
@@ -431,6 +489,7 @@ $('resample').onclick=()=>{$('data').value=randomWalk(Math.floor(Math.random()*9
 /* ---------- boot ---------- */
 $('data').value=randomWalk(7);
 DEFAULTS=readState();
+loadMine();
 // presets with no settings of their own are the defaults: snapshot them before any recipe from the URL is applied
 for(const id in PRESETS){const i=PRESETS[id].list.findIndex(([,p])=>!Object.keys(p).length);if(i>=0){PSNAP[id]={[i]:modeState(id)};PLAST[id]=i;}}
 for(const id of MODE_ORDER)DEFSTATE[id]=modeState(id);

@@ -41,8 +41,13 @@ coarsest version that still reads.
   one you're on and marks it edited once you change it. ⌘Z / ⇧⌘Z undo and redo any change,
   presets included. Settings groups fold: the ones that decide the look start open, fine-tuning
   starts folded (a count marks a folded group), and anchor layers that are off take one line.
+- **Your presets and the recipe:** "save this" at the end of the presets keeps the current look
+  under a name, per mode, in your browser (everything but the source, so it carries to any shape);
+  an orange dot marks yours, and × on hover deletes one. Export → edit recipe (or R) shows every
+  setting that differs from the defaults, one per line: edit it, or paste a recipe or a shared link,
+  and apply. The size test at the foot of the drawing shows it 32, 20 and 12px tall, then reversed.
 - **Shortcuts:** 1–6 switch mode, ← → step the ladder, E opens export, ⌘S downloads the SVG,
-  + − 0 zoom, \ hides the side panel, D switches to a compact layout without the guidance, and ?
+  + − 0 zoom, R edits the recipe, \ hides the side panel, D switches to a compact layout without the guidance, and ?
   lists them all. The side panel and layout choices are remembered in your browser. The ladder is captioned with
   what changes from step to step, and each panel names its value (cells across, blur, columns…).
 

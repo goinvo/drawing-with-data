@@ -198,7 +198,7 @@ function framesPlace(){$('f_editor').hidden=DRAW!=='frames'||!frList()[FSEL]||!F
 const frInner=()=>[$('f_outside').value,...frList().map(f=>f.m)].find(id=>MODES[id]);
 registerMode({id:'frames',label:'frames',
   step:{caption:()=>{const id=frInner();const all=[...new Set([$('f_outside').value,...frList().map(f=>f.m)].filter(m=>MODES[m]).map(m=>MODES[m].label))];
-    return id?`drawings in the windows get coarser → (${all.join(', ')}; steps shown for ${MODES[id].label})`:'every step is the same: set a window to “drawn as …” to use the ladder';},
+    return id?`drawings in the windows get coarser → (${all.join(', ')}; steps shown for ${MODES[id].label})`:'every step is the same: set a window to “drawn as …” to use the resolutions';},
     value:(l,k,o)=>{const id=frInner();if(!id)return '';const m=MODES[id];return m.step?m.step.value(m.levels(o)[k],k,o):'';}},
   prepare:o=>{const used=new Set([$('f_outside').value,...frList().map(f=>f.m)]);for(const id of used)if(MODES[id]&&MODES[id].prepare)MODES[id].prepare(o);},
   levels:()=>[0,1,2,3,4,5],

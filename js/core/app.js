@@ -323,7 +323,7 @@ function setDensity(compact){document.body.classList.toggle('compact',compact);p
   $('densBtn').textContent=compact?'guided':'compact';}
 $('sideBtn').onclick=()=>setSide(!document.body.classList.contains('noside'));
 function setLadder(hide){document.body.classList.toggle('noladder',hide);pref('dwd-ladder',hide?'hidden':'shown');
-  const t=$('ladTog');t.textContent=hide?'show':'hide';t.title=(hide?'show':'hide')+' the ladder (L)';t.setAttribute('aria-expanded',!hide);
+  const t=$('ladTog');t.textContent=hide?'show ↑':'hide ↓';t.title=(hide?'show':'hide')+' the resolutions (L)';t.setAttribute('aria-expanded',!hide);
   if(VIEW)fit();} // the drawing takes the room the ladder gave up
 $('ladTog').onclick=()=>setLadder(!document.body.classList.contains('noladder'));
 $('densBtn').onclick=()=>setDensity(!document.body.classList.contains('compact'));

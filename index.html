@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drawing with Data</title>
-<link rel="stylesheet" href="css/app.css?v=0.9.2">
+<link rel="stylesheet" href="css/app.css?v=0.9.3">
 </head>
 <body>
 <aside>
@@ -21,7 +21,7 @@
   </header>
 
   <div class="grp step" data-nofold id="srcGrp">
-    <div class="h"><span class="num">1</span>source</div>
+    <div class="h"><span class="num">1</span>upload</div>
     <select id="shape">
       <option value="heart" selected>heart</option>
       <option value="circle">circle</option>
@@ -63,7 +63,7 @@
   </div>
 
   <div class="grp step" data-nofold>
-    <div class="h"><span class="num">2</span>mode</div>
+    <div class="h"><span class="num">2</span>style</div>
     <div class="seg" id="draw"></div>
     <div class="hint" id="drawHint"></div>
   </div>
@@ -234,7 +234,7 @@
       <button class="dropnote" id="dropNote">drop an image or 3d model here</button>
       <div class="dropzone" id="dropZone" hidden><span>drop to use it as the source</span></div></div>
   </section>
-  <div class="lcap"><span class="num">4</span><span class="k">ladder</span><span class="lsub">pick the coarsest step that still reads, then export</span><span id="lcap"></span><button class="lnk ltog" id="ladTog" title="hide the ladder (L)" aria-expanded="true" aria-controls="ladder">hide</button></div>
+  <div class="lcap"><span class="num">4</span><span class="k">resolution</span><span class="lsub">pick the coarsest that still reads, then export</span><span id="lcap"></span><button class="lnk ltog" id="ladTog" title="hide the resolutions (L)" aria-expanded="true" aria-controls="ladder">hide ↓</button></div>
   <div id="ladder"></div>
 </main>
 <dialog id="recipeDlg" aria-label="recipe">
@@ -246,31 +246,31 @@
 <dialog id="keys" aria-label="keyboard shortcuts">
   <div class="kh"><b>keyboard shortcuts</b><button class="lnk" id="keysClose">close</button></div>
   <dl>
-    <dt>1 – 6</dt><dd>switch mode</dd>
-    <dt>← →</dt><dd>coarser / finer step on the ladder</dd>
+    <dt>1 – 6</dt><dd>switch style</dd>
+    <dt>← →</dt><dd>coarser / finer resolution</dd>
     <dt>E</dt><dd>export menu</dd>
     <dt>R</dt><dd>edit or paste a recipe</dd>
     <dt>⌘S</dt><dd>download .svg</dd>
     <dt>⌘Z  ⇧⌘Z</dt><dd>undo / redo</dd>
     <dt>+ − 0</dt><dd>zoom in / out / fit</dd>
     <dt>\</dt><dd>hide or show the side panel</dd>
-    <dt>L</dt><dd>hide or show the ladder</dd>
+    <dt>L</dt><dd>hide or show the resolutions</dd>
     <dt>D</dt><dd>compact or guided layout</dd>
     <dt>?</dt><dd>this list</dd>
   </dl>
 </dialog>
-<script src="js/core/registry.js?v=0.9.2"></script>
-<script src="js/core/sources.js?v=0.9.2"></script>
-<script src="js/core/glyphs.js?v=0.9.2"></script>
-<script src="js/core/field.js?v=0.9.2"></script>
-<script src="js/core/trace.js?v=0.9.2"></script>
-<script src="js/core/outline.js?v=0.9.2"></script>
-<script src="js/modes/tiles.js?v=0.9.2"></script>
-<script src="js/modes/lines.js?v=0.9.2"></script>
-<script src="js/modes/anchors.js?v=0.9.2"></script>
-<script src="js/modes/heat.js?v=0.9.2"></script>
-<script src="js/modes/slices.js?v=0.9.2"></script>
-<script src="js/modes/frames.js?v=0.9.2"></script>
-<script src="js/core/app.js?v=0.9.2"></script>
+<script src="js/core/registry.js?v=0.9.3"></script>
+<script src="js/core/sources.js?v=0.9.3"></script>
+<script src="js/core/glyphs.js?v=0.9.3"></script>
+<script src="js/core/field.js?v=0.9.3"></script>
+<script src="js/core/trace.js?v=0.9.3"></script>
+<script src="js/core/outline.js?v=0.9.3"></script>
+<script src="js/modes/tiles.js?v=0.9.3"></script>
+<script src="js/modes/lines.js?v=0.9.3"></script>
+<script src="js/modes/anchors.js?v=0.9.3"></script>
+<script src="js/modes/heat.js?v=0.9.3"></script>
+<script src="js/modes/slices.js?v=0.9.3"></script>
+<script src="js/modes/frames.js?v=0.9.3"></script>
+<script src="js/core/app.js?v=0.9.3"></script>
 </body>
 </html>

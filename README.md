@@ -34,10 +34,10 @@ coarsest version that still reads.
 - **Output:** stroke-free filled SVG paths that import cleanly into Figma and
   Illustrator. Settings are kept in the URL as a shareable recipe. The size test shows the
   drawing small and reversed.
-- **Working in the tool:** the side panel runs in order: ① source (a built-in shape, your own
+- **Working in the tool:** the side panel runs in order: ① upload (a built-in shape, your own
   image or 3D model, or the scanned-chart and 3D-knot samples; you can also drop a file on the
-  page), ② mode, ③ a preset, then the settings; ④ is the ladder under the drawing, where you pick
-  a step and export. Presets show as thumbnails drawn from your shape; the status line names the
+  page), ② style, ③ a preset, then the settings; ④ is the resolution row under the drawing, where you
+  pick a step and export. Presets show as thumbnails drawn from your shape; the status line names the
   one you're on and marks it edited once you change it. ⌘Z / ⇧⌘Z undo and redo any change,
   presets included. Settings groups fold: the ones that decide the look start open, fine-tuning
   starts folded (a count marks a folded group), and anchor layers that are off take one line.
@@ -46,8 +46,8 @@ coarsest version that still reads.
   an orange dot marks yours, and × on hover deletes one. Export → edit recipe (or R) shows every
   setting that differs from the defaults, one per line: edit it, or paste a recipe or a shared link,
   and apply. The size test at the foot of the drawing shows it 32, 20 and 12px tall, then reversed.
-- **Shortcuts:** 1–6 switch mode, ← → step the ladder, E opens export, ⌘S downloads the SVG,
-  + − 0 zoom, R edits the recipe, \ hides the side panel, L hides the ladder, D switches to a compact layout without the guidance, and ?
+- **Shortcuts:** 1–6 switch style, ← → step the resolution, E opens export, ⌘S downloads the SVG,
+  + − 0 zoom, R edits the recipe, \ hides the side panel, L hides the resolutions, D switches to a compact layout without the guidance, and ?
   lists them all. The side panel and layout choices are remembered in your browser. The ladder is captioned with
   what changes from step to step, and each panel names its value (cells across, blur, columns…).
 

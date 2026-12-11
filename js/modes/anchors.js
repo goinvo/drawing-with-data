@@ -231,7 +231,7 @@ const AP=(()=>{
         if (st.labels !== 'none' && !opts.noLabels) {
           const idx = String(i).padStart(2, '0'), co = `${(x/sw).toFixed(2)},${(y/sw).toFixed(2)}`;
           const t = st.labels === 'index' ? idx : st.labels === 'coord' ? co : `${idx} ${co}`;
-          out += `<text x="${f1(x + s*0.9)}" y="${f1(y - s*0.6)}" font-family="ui-monospace, Menlo, monospace" font-size="${f1(st.labelSize*u)}" fill="${ink}">${t}</text>`;
+          out += `<text x="${f1(x + s*0.9)}" y="${f1(y - s*0.6)}" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="${f1(st.labelSize*u)}" fill="${ink}">${t}</text>`;
         }
       }
     }

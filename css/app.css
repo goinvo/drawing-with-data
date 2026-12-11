@@ -1,8 +1,10 @@
+/* JetBrains Mono (variable, latin), self-hosted: © JetBrains, SIL Open Font License 1.1 (see fonts/README.md) */
+@font-face{font-family:"JetBrains Mono";src:url(../fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
 /* --mut is the quietest colour for text (≥4.5:1 on panel and page); --faint is for decoration only (icons, disabled).
    --acc marks things (borders, dots, focus); --acc-t is the accent for small text. */
 :root{--bg:#f2f2ef;--panel:#fafaf8;--line:#e1e1dc;--line2:#c8c8c1;--ink:#141516;--mut:#65686c;--faint:#9a9da1;--acc:#ff4f1f;--acc-t:#c4360b;
   --sunk:#f0f0ec;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono","IBM Plex Mono",Menlo,Consolas,monospace}
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 /* Type: one mono face; hierarchy comes from size, weight, case, colour and space.
    brand 16/700 · step 14/700 · stage mode 15/700 · group 11/700 CAPS · label 11.5 mut · value 11.5/500 · hint 11 mut · eyebrow 10/600 CAPS */
 @media (prefers-color-scheme:dark){:root{--bg:#0e0f10;--panel:#151618;--line:#25272a;--line2:#373a3e;--ink:#e8eaec;--mut:#8a8f94;--faint:#6c7176;--acc-t:#ff6a3d;--sunk:#101113}}

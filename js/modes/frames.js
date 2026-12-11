@@ -138,7 +138,7 @@ function framesPanel(k,o){
     let lb=0;
     if(s.labels!=='none'){const t=s.labels==='id'?`W${fi+1}`:s.labels==='coord'?`x ${f.x.toFixed(2)}  y ${(g.cy/MH).toFixed(2)}`
         :`${Math.round(frCover(g,0,0,g.w,g.h,12)*100)}%`,fs=Math.max(8,26*u);lb=fs*1.4;
-      body+=`<text x="${f1(-g.w/2)}" y="${f1(-g.h/2-(hl?hl+sw:0)-fs*.5)}" font-family="ui-monospace, Menlo, monospace" font-size="${f1(fs)}" fill="${o.fg}" stroke="${o.bg}" stroke-width="${f1(fs*.3)}" paint-order="stroke">${t}</text>`;}
+      body+=`<text x="${f1(-g.w/2)}" y="${f1(-g.h/2-(hl?hl+sw:0)-fs*.5)}" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="${f1(fs)}" fill="${o.fg}" stroke="${o.bg}" stroke-width="${f1(fs*.3)}" paint-order="stroke">${t}</text>`;}
     body+='</g>';
     const R=Math.hypot(g.w,g.h)/2+hl+sw+12*u+lb;x0=Math.min(x0,g.cx-R);y0=Math.min(y0,g.cy-R);x1=Math.max(x1,g.cx+R);y1=Math.max(y1,g.cy+R);
   });

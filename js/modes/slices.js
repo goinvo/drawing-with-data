@@ -226,7 +226,7 @@ const SL=(()=>{
         if (st.labels !== 'none') {
           const mm = Math.round((p.z - z1) * 60); // treat the model as ~120 mm across
           const lbl = st.labels === 'index' ? String(L+1).padStart(2,'0') : st.labels === 'mm' ? `${mm} mm` : String(50 + L*25);
-          g += `<text x="${f1(fx0)}" y="${f1(fy1 + U*0.7)}" font-family="ui-monospace, Menlo, monospace" font-size="${f1(Math.max(U*0.5, 14))}" fill="${ink}">${lbl}</text>`;
+          g += `<text x="${f1(fx0)}" y="${f1(fy1 + U*0.7)}" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="${f1(Math.max(U*0.5, 14))}" fill="${ink}">${lbl}</text>`;
         }
         for (const [x, y] of [[fx0,fy0],[fx1,fy0],[fx0,fy1 + U],[fx1,fy1 + U]]) { const q = P(x + cx, y + cy, zd); grow(q[0], q[1]); }
       }
